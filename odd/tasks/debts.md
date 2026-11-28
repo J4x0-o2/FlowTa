@@ -39,11 +39,14 @@ Artboards (row "Deudas"): ProfileDebts (entry), DebtsList, DebtNew, DebtDetail, 
 ## Tasks
 - [x] T1 Data: `debt` + `debt_payment` tables, migration `2.sqm`, schema snapshot, domain
   models, `DebtRepository`, create/list/detail/delete use cases; account reset and
-  delete-account cleanup cover debt payments.
+  wipe-all cleanup cover debts (delete-account cleanup moved to T2).
 - [ ] T2 Payments: `AddDebtPaymentUseCase` in one DB transaction (payment row, expense
-  movement "Deudas", account balance, debt balance, paid-off state).
+  movement "Deudas", account balance, debt balance, paid-off state). Also: delete-account
+  cleanup for debt payments (FK on `debt_payment.from_account_id`); single source of truth
+  for paid-off (`paid_off_at`); test that `restoreAccountPayments` caps at the total.
 - [ ] T3 Reminders: next-trigger calculation, WorkManager worker + scheduler,
-  notification channel, cancel on paid-off / delete.
+  notification channel, cancel on paid-off / delete. Validate one-time reminder date
+  (not in the past).
 - [ ] T4 UI: Profile "Mis Deudas" section, navigation, list, new debt, detail, payment sheet.
 - [ ] T5 Release 1.3.0: version bump, README "Novedades en 1.3.0", emulator smoke test.
 
@@ -65,7 +68,7 @@ emulator smoke test on `Pixel_6`.
 ## Progress
 | Task | Route | Commit | Checks | Review |
 |------|-------|--------|--------|--------|
-| T1 | delegated (writer trigger: 2+ non-trivial files) | see git log | testDebugUnitTest 347 green; assembleDebug OK; verifyStagingFlowTaDatabaseMigration OK (up-to-date from completed run); debug/release verify reported OK by writer | pending |
+| T1 | delegated (writer trigger: 2+ non-trivial files) | ca51c6c | testDebugUnitTest 347 green; assembleDebug OK; verifyStagingFlowTaDatabaseMigration OK (up-to-date from completed run); debug/release verify reported OK by writer | high risk → granted → 4-lens approved, acknowledged (lineage review-334f1a1feab8d07c); 10 advisory findings, follow-ups folded into T2/T3 |
 
 ## Next step
-T2 payments (AddDebtPaymentUseCase) + account-delete cleanup (pending user answer).
+T2 payments (AddDebtPaymentUseCase) + review follow-ups. Reviewed boundary: ca51c6c.
