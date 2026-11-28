@@ -1,0 +1,55 @@
+CREATE TABLE IF NOT EXISTS debt (
+    id                     TEXT    NOT NULL PRIMARY KEY,
+    name                   TEXT    NOT NULL,
+    creditor               TEXT    NOT NULL,
+    total_amount           REAL    NOT NULL,
+    balance                REAL    NOT NULL,
+    deadline               INTEGER,
+    reminder_frequency     TEXT,
+    reminder_day           INTEGER,
+    reminder_date          INTEGER,
+    reminder_minute_of_day INTEGER,
+    paid_off_at            INTEGER,
+    created_at             INTEGER NOT NULL
+);
+
+-- reminder_frequency: ONCE | WEEKLY | MONTHLY (NULL = no reminder)
+-- reminder_day: day of week 1-7 (WEEKLY) or day of month 1-31 (MONTHLY); NULL for ONCE
+-- reminder_date: epoch millis of the local date (ONCE only)
+
+selectAll:
+SELECT * FROM debt ORDER BY paid_off_at IS NOT NULL ASC, created_at DESC;
+
+selectById:
+SELECT * FROM debt WHERE id = ?;
+
+insert:
+INSERT INTO debt(id, name, creditor, total_amount, balance, deadline, reminder_frequency, reminder_day, reminder_date, reminder_minute_of_day, paid_off_at, created_at)
+VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateBalance:
+UPDATE debt SET balance = ?, paid_off_at = ? WHERE id = ?;
+
+updateReminder:
+UPDATE debt
+SET reminder_frequency = ?, reminder_day = ?, reminder_date = ?, reminder_minute_of_day = ?
+WHERE id = ?;
+
+delete:
+DELETE FROM debt WHERE id = ?;
+
+-- Gives back (capped at the total) what an account paid, before its payments are deleted.
+restoreAccountPayments:
+UPDATE debt
+SET balance = MIN(total_amount, balance + COALESCE(
+        (SELECT SUM(amount) FROM debt_payment
+         WHERE debt_id = debt.id AND from_account_id = :accountId), 0.0)),
+    paid_off_at = CASE
+        WHEN MIN(total_amount, balance + COALESCE(
+            (SELECT SUM(amount) FROM debt_payment
+             WHERE debt_id = debt.id AND from_account_id = :accountId), 0.0)) > 0
+        THEN NULL ELSE paid_off_at END
+WHERE id IN (SELECT debt_id FROM debt_payment WHERE from_account_id = :accountId);
+
+deleteAll:
+DELETE FROM debt;

@@ -39,7 +39,9 @@ class AccountResetDataTest {
         transactionQueries  = db.transactionQueries,
         transferQueries     = db.internalTransferQueries,
         goalQueries         = db.goalQueries,
-        contributionQueries = db.goalContributionQueries
+        contributionQueries = db.goalContributionQueries,
+        debtQueries         = db.debtQueries,
+        debtPaymentQueries  = db.debtPaymentQueries
     )
 
     private fun tx(account: String) {
@@ -118,10 +120,30 @@ class AccountResetDataTest {
     }
 
     @Test
+    fun reset_removesDebtPaymentsOfAccount_andGivesThemBackToTheDebts() = runTest {
+        db.debtQueries.insert("d1", "Car", "Bank", 100.0, 50.0, null, null, null, null, null, null, 1)
+        db.debtQueries.insert("d2", "Loan", "Bank", 100.0, 0.0, null, null, null, null, null, 9, 2)
+        db.debtPaymentQueries.insert("p1", "d1", "a", null, 30.0, null, 1)
+        db.debtPaymentQueries.insert("p2", "d1", "b", null, 20.0, null, 1)
+        db.debtPaymentQueries.insert("p3", "d2", "a", null, 100.0, null, 1)
+
+        repository.reset("a", 0.0).getOrThrow()
+
+        val debts = db.debtQueries.selectAll().executeAsList().associateBy { it.id }
+        assertEquals(80.0, debts.getValue("d1").balance, 0.0)
+        assertEquals(100.0, debts.getValue("d2").balance, 0.0)
+        assertEquals(null, debts.getValue("d2").paid_off_at)
+        assertEquals(listOf("p2"), db.debtPaymentQueries.selectByDebt("d1").executeAsList().map { it.id })
+        assertTrue(db.debtPaymentQueries.selectByDebt("d2").executeAsList().isEmpty())
+    }
+
+    @Test
     fun reset_isAtomic_whenBalanceUpdateFails() = runTest {
         seedMovements()
         db.goalQueries.insert("g1", "Trip", 1000.0, 300.0, "SAVINGS", "MONTHLY", null, 1)
         db.goalContributionQueries.insert("k1", "g1", "a", 200.0, null, 1)
+        db.debtQueries.insert("d1", "Car", "Bank", 100.0, 50.0, null, null, null, null, null, null, 1)
+        db.debtPaymentQueries.insert("p1", "d1", "a", null, 30.0, null, 1)
         val failing = spyk(db.accountQueries)
         every { failing.updateBalance(any(), any()) } throws IllegalStateException("boom")
         val failingRepository = newRepository(failing)
@@ -134,5 +156,7 @@ class AccountResetDataTest {
         assertEquals(100.0, balance("a"), 0.0)
         assertEquals(300.0, db.goalQueries.selectById("g1").executeAsOne().current_amount, 0.0)
         assertEquals(1, db.goalContributionQueries.selectByGoal("g1").executeAsList().size)
+        assertEquals(50.0, db.debtQueries.selectById("d1").executeAsOne().balance, 0.0)
+        assertEquals(1, db.debtPaymentQueries.selectByDebt("d1").executeAsList().size)
     }
 }

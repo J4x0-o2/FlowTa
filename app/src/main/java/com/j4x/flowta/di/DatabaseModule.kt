@@ -4,6 +4,8 @@ import android.content.Context
 import com.j4x.flowta.core.data.db.createDatabase
 import com.j4x.flowta.database.AccountQueries
 import com.j4x.flowta.database.FlowTaDatabase
+import com.j4x.flowta.database.DebtPaymentQueries
+import com.j4x.flowta.database.DebtQueries
 import com.j4x.flowta.database.GoalContributionQueries
 import com.j4x.flowta.database.GoalQueries
 import com.j4x.flowta.database.IntegrationLinkQueries
@@ -42,6 +44,12 @@ object DatabaseModule {
 
     @Provides @Singleton
     fun provideGoalContributionQueries(db: FlowTaDatabase): GoalContributionQueries = db.goalContributionQueries
+
+    @Provides @Singleton
+    fun provideDebtQueries(db: FlowTaDatabase): DebtQueries = db.debtQueries
+
+    @Provides @Singleton
+    fun provideDebtPaymentQueries(db: FlowTaDatabase): DebtPaymentQueries = db.debtPaymentQueries
 
     @Provides @Singleton
     fun provideIntegrationLinkQueries(db: FlowTaDatabase): IntegrationLinkQueries = db.integrationLinkQueries

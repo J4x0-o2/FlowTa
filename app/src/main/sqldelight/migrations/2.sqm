@@ -1,0 +1,24 @@
+-- v2 -> v3: debts (money the user owes) and their payments.
+CREATE TABLE IF NOT EXISTS debt (
+    id                     TEXT    NOT NULL PRIMARY KEY,
+    name                   TEXT    NOT NULL,
+    creditor               TEXT    NOT NULL,
+    total_amount           REAL    NOT NULL,
+    balance                REAL    NOT NULL,
+    deadline               INTEGER,
+    reminder_frequency     TEXT,
+    reminder_day           INTEGER,
+    reminder_date          INTEGER,
+    reminder_minute_of_day INTEGER,
+    paid_off_at            INTEGER,
+    created_at             INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS debt_payment (
+    id              TEXT    NOT NULL PRIMARY KEY,
+    debt_id         TEXT    NOT NULL REFERENCES debt(id),
+    from_account_id TEXT    NOT NULL REFERENCES account(id),
+    transaction_id  TEXT,
+    amount          REAL    NOT NULL,
+    note            TEXT,
+    created_at      INTEGER NOT NULL
+);

@@ -1,6 +1,8 @@
 package com.j4x.flowta.feature.settings.data.repository
 
 import com.j4x.flowta.database.AccountQueries
+import com.j4x.flowta.database.DebtPaymentQueries
+import com.j4x.flowta.database.DebtQueries
 import com.j4x.flowta.database.GoalContributionQueries
 import com.j4x.flowta.database.GoalQueries
 import com.j4x.flowta.database.IntegrationLinkQueries
@@ -19,7 +21,9 @@ class AppDataRepositoryImpl @Inject constructor(
     private val typeQueries: TransactionTypeQueries,
     private val goalQueries: GoalQueries,
     private val contributionQueries: GoalContributionQueries,
-    private val linkQueries: IntegrationLinkQueries
+    private val linkQueries: IntegrationLinkQueries,
+    private val debtQueries: DebtQueries,
+    private val debtPaymentQueries: DebtPaymentQueries
 ) : AppDataRepository {
 
     override suspend fun wipeAll(): Result<Unit> =
@@ -29,6 +33,8 @@ class AppDataRepositoryImpl @Inject constructor(
                     // Children first so foreign keys never dangle: rows referencing goal/account/type
                     // go before the rows they reference.
                     contributionQueries.deleteAll()
+                    debtPaymentQueries.deleteAll()
+                    debtQueries.deleteAll()
                     linkQueries.deleteAll()
                     transactionQueries.deleteAll()
                     transferQueries.deleteAll()

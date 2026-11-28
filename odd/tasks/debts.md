@@ -1,0 +1,71 @@
+# FlowTa debts
+
+## Objective
+Track the debts the user owes: create each debt separately, register payments (abonos)
+from an account, and get an optional payment reminder chosen at creation time.
+
+## Problem / Why
+FlowTa only tracks accounts, movements and goals. Debts (bank loans, credit cards, money
+borrowed from family) live outside the app, so the user can't see how much is still owed
+or get reminded to pay.
+
+## Design source
+Canvas (approved 2026-11-28): https://claude.ai/artifact/AryAEEc6vtroWWFsPMfefW
+Artboards (row "Deudas"): ProfileDebts (entry), DebtsList, DebtNew, DebtDetail, DebtPayment.
+
+## Scope (authorized)
+- Only debts the user owes (no "money owed to me").
+- Entry point: Profile screen, new "Mis Deudas" section below "Mis Cuentas"
+  (+ Nueva button, summary card linking to the list). No header icon on the home screen.
+- Profile "Categorías" and "Cerrar sesión" sections stay exactly as they are.
+- Debt: name, creditor, total amount, optional deadline, optional reminder
+  (once / weekly / monthly, day, time). Reminder turns off when the debt is paid off.
+- Payment: amount (≤ remaining balance), source account, optional note. It lowers the
+  account balance and shows up in the feed as an EXPENSE of category "Deudas"
+  (category created on demand if missing).
+- Paid-off debts move to a collapsed "Saldadas" group.
+
+## Constraints
+- Kotlin, Compose M3, Hilt, SQLDelight 2.0.2 with `verifyMigrations` (new `2.sqm`, schema `3.db`).
+- Build with `JAVA_HOME` = Android Studio jbr; don't run SQLDelight generate-schema and
+  verify-migration in the same gradle invocation.
+- Base branch: `feat/ui-v2-06-metrics-fixes` (UI v2 PRs #2→#7 still open).
+- Test on emulator AVD `Pixel_6` before calling it done.
+
+## TDD
+- Mode: strict, ON. Source: user global config ("Strict TDD Mode: enabled").
+- Runner: `./gradlew testDebugUnitTest` (JUnit4 + MockK + Turbine + SQLDelight JVM driver).
+
+## Tasks
+- [x] T1 Data: `debt` + `debt_payment` tables, migration `2.sqm`, schema snapshot, domain
+  models, `DebtRepository`, create/list/detail/delete use cases; account reset and
+  delete-account cleanup cover debt payments.
+- [ ] T2 Payments: `AddDebtPaymentUseCase` in one DB transaction (payment row, expense
+  movement "Deudas", account balance, debt balance, paid-off state).
+- [ ] T3 Reminders: next-trigger calculation, WorkManager worker + scheduler,
+  notification channel, cancel on paid-off / delete.
+- [ ] T4 UI: Profile "Mis Deudas" section, navigation, list, new debt, detail, payment sheet.
+- [ ] T5 Release 1.3.0: version bump, README "Novedades en 1.3.0", emulator smoke test.
+
+## Acceptance criteria
+- Several debts coexist, each with its own balance and payment history.
+- A payment lowers the debt and account balances and appears as a "Deudas" expense.
+- A payment can't exceed the remaining balance; reaching 0 marks the debt paid off.
+- Reminder fires at the chosen schedule and stops once the debt is paid off or deleted.
+- Existing data survives the migration (`verifyMigrations` green).
+
+## Checks
+`./gradlew testDebugUnitTest`, `./gradlew verifySqlDelightMigration`, `./gradlew assembleDebug`,
+emulator smoke test on `Pixel_6`.
+
+## Delivery
+- Forecast: ~2000 authored lines → over the 400-line budget; one PR per task, stacked.
+- Slices: _pending_
+
+## Progress
+| Task | Route | Commit | Checks | Review |
+|------|-------|--------|--------|--------|
+| T1 | delegated (writer trigger: 2+ non-trivial files) | see git log | testDebugUnitTest 347 green; assembleDebug OK; verifyStagingFlowTaDatabaseMigration OK (up-to-date from completed run); debug/release verify reported OK by writer | pending |
+
+## Next step
+T2 payments (AddDebtPaymentUseCase) + account-delete cleanup (pending user answer).
