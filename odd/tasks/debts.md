@@ -100,12 +100,19 @@ on channel debt_reminders; tapping it opens that debt's detail (app in backgroun
 occurrence; reminder edit Mensual→Semanal viernes replaces the job (+5d8h); reminder off removes the job;
 paying off cancelled the job; delete removes the job and keeps the "Deudas" expenses (balance unchanged);
 dark theme on Profile, form, list, detail and payment sheet.
-Not tested: notification tap from a cold start (app killed).
+Cold start verified in round 3: process killed with `am kill`, notification tap opens the detail.
 Found:
 - F1 Deleting a debt opened from the notification returns to Home (its back stack) and the "Deuda eliminada"
-  snackbar is not shown there.
-- F2 Dark theme: "Ver deudas y abonar" (Indigo500 on dark card) has low contrast.
-- Pre-existing, app-wide (not debts): status bar icons stay dark in dark theme.
+  snackbar is not shown there. FIXED 76ec990: reminder tap stacks Home → Debts → Detail (`debtReminderRoutes`);
+  root cause of the missing snackbars (also "Deuda creada"): `ConsumeNavMessage` cleared the key inside a
+  LaunchedEffect keyed on it, cancelling its own showSnackbar; plus the detail popped on "debt vanished"
+  before the Deleted effect (now `isDeleting` + single `leave()`).
+- F2 Dark theme: "Ver deudas y abonar" (Indigo500 on dark card) has low contrast. FIXED 76ec990 (colorScheme.primary).
+- Pre-existing, app-wide (not debts): status bar icons stay dark in dark theme. FIXED 670434f at user request
+  (SystemBarStyle.auto driven by the app theme, not the device).
+
+Round 3 (76ec990): RED = NotificationRoutesTest, DebtDetailViewModelTest.isDeleting, DebtsNavMessageTest (compile);
+GREEN = 484 tests, 0 failures; assembleDebug OK; re-verified F1–F3 + snackbars on Pixel_6 (dark and light).
 
 ## Next step
 T5 release 1.3.0. Reviewed boundary: ca51c6c.
