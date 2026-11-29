@@ -71,7 +71,9 @@ emulator smoke test on `Pixel_6`.
 - Forecast: ~2000 authored lines → over the 400-line budget; one PR per task, stacked.
 - Slices (stacked, one PR per branch, base of the first = feat/ui-v2-06-metrics-fixes / PR #7):
   feat/debts-01-data (T1) → feat/debts-02-payments (T2) → feat/debts-03-reminders (T3)
-  → feat/debts-04-ui (T4 + polish + fixes) → feat/debts-05-release (T5). Not pushed yet (user decision).
+  → feat/debts-04-ui (T4 + polish + fixes) → feat/debts-05-release (T5).
+  Pushed 2026-11-29 to github as stacked PRs #8 → #9 → #10 → #11 → #12 (diffs verified clean);
+  #8, #9, #10, #11 carry a size:exception note (887 / 469 / 1071 / 3186 lines, one cohesive unit each).
 
 ## Progress
 | Task | Route | Commit | Checks | Review |
@@ -123,4 +125,5 @@ SHA-1 71:54:82:13…:6D:4A (MiCuadre key); 1.3.0 debug installed over existing d
 Release APK copied to Desktop/FlowTa-1.3.0.apk (not published as a GitHub release).
 
 ## Next step
-User decides: push branches and open the 5 stacked PRs; GitHub release v1.3.0 after merge.
+Merge the UI v2 chain (#2 → #7) first, then #8 → #12 in order, retargeting each next PR to main after a merge.
+Then publish GitHub release v1.3.0 with Desktop/FlowTa-1.3.0.apk.
