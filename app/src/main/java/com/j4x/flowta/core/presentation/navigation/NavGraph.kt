@@ -111,7 +111,12 @@ fun NavGraph(pendingDebtId: String? = null, onPendingDebtHandled: () -> Unit = {
     // Notification tap: open the debt detail once the graph is attached.
     LaunchedEffect(pendingDebtId) {
         pendingDebtId?.let { id ->
-            navController.navigate(Screen.DebtDetail().createRoute(id)) { launchSingleTop = true }
+            val (list, detail) = debtReminderRoutes(id)
+            navController.navigate(list) {
+                popUpTo(navController.graph.startDestinationId)
+                launchSingleTop = true
+            }
+            navController.navigate(detail) { launchSingleTop = true }
             onPendingDebtHandled()
         }
     }

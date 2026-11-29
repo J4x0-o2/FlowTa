@@ -8,7 +8,9 @@ data class DebtDetailState(
     val isLoading: Boolean = true,
     /** Null once loaded means the debt does not exist (e.g. deleted). */
     val detail: DebtDetail? = null,
-    val accounts: List<Account> = emptyList()
+    val accounts: List<Account> = emptyList(),
+    /** True from the delete request on, so a vanished debt reads as "deleted here", not "gone elsewhere". */
+    val isDeleting: Boolean = false
 )
 
 sealed interface DebtDetailIntent {

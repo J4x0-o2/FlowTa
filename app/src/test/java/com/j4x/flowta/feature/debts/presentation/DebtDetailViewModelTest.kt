@@ -129,6 +129,18 @@ class DebtDetailViewModelTest {
             vm.onIntent(DebtDetailIntent.Delete)
             assertEquals(DebtDetailEffect.ShowMessage("No se pudo eliminar la deuda"), awaitItem())
         }
+        assertEquals(false, vm.state.value.isDeleting)
+    }
+
+    @Test
+    fun delete_marksTheScreenAsDeletingBeforeTheDebtVanishes() = runTest {
+        // The detail flow can report the debt gone before Deleted arrives; the screen needs to know why.
+        coEvery { deleteDebt("d") } returns Result.success(Unit)
+        val vm = viewModel()
+
+        vm.onIntent(DebtDetailIntent.Delete)
+
+        assertEquals(true, vm.state.value.isDeleting)
     }
 
     @Test

@@ -276,8 +276,8 @@ fun DebtsSummaryCard(state: DebtsState, money: (Double) -> String, onOpen: () ->
             }
             androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("Ver deudas y abonar", style = MaterialTheme.typography.labelLarge, color = Indigo500, fontWeight = FontWeight.Medium)
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = Indigo500, modifier = Modifier.size(20.dp))
+                Text("Ver deudas y abonar", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
             }
         }
     }

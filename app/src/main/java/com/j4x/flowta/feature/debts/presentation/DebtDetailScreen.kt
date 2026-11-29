@@ -80,9 +80,18 @@ fun DebtDetailScreen(navController: NavController, viewModel: DebtDetailViewMode
     var menuOpen by remember { mutableStateOf(false) }
     var submitting by remember { mutableStateOf(false) }
 
-    // The debt vanished (deleted elsewhere, stale notification): nothing left to show.
+    // Leave exactly once: the detail flow may report the debt gone before the Deleted effect arrives.
+    var left by remember { mutableStateOf(false) }
+    fun leave(deleted: Boolean) {
+        if (left) return
+        left = true
+        if (deleted) navController.postMessageToPrevious("Deuda eliminada")
+        navController.popBackStack()
+    }
+
+    // The debt vanished: deleted here, or elsewhere / stale notification (nothing left to show).
     LaunchedEffect(state.isLoading, state.detail) {
-        if (!state.isLoading && state.detail == null) navController.popBackStack()
+        if (!state.isLoading && state.detail == null) leave(deleted = state.isDeleting)
     }
 
     LaunchedEffect(Unit) {
@@ -95,10 +104,7 @@ fun DebtDetailScreen(navController: NavController, viewModel: DebtDetailViewMode
                 }
                 is DebtDetailEffect.PaymentFailed ->
                     snackbarHostState.showSnackbar(paymentErrorMessage(effect.error, money))
-                DebtDetailEffect.Deleted -> {
-                    navController.postMessageToPrevious("Deuda eliminada")
-                    navController.popBackStack()
-                }
+                DebtDetailEffect.Deleted -> leave(deleted = true)
                 is DebtDetailEffect.ReminderSaved -> {
                     showReminder = false
                     snackbarHostState.showSnackbar(

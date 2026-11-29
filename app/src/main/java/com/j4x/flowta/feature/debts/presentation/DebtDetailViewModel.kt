@@ -56,10 +56,15 @@ class DebtDetailViewModel @Inject constructor(
                         .onSuccess { _effects.send(DebtDetailEffect.PaymentRegistered) }
                         .onFailure { _effects.send(DebtDetailEffect.PaymentFailed(it)) }
 
-                DebtDetailIntent.Delete ->
+                DebtDetailIntent.Delete -> {
+                    _state.update { it.copy(isDeleting = true) }
                     deleteDebt(debtId)
                         .onSuccess { _effects.send(DebtDetailEffect.Deleted) }
-                        .onFailure { _effects.send(DebtDetailEffect.ShowMessage("No se pudo eliminar la deuda")) }
+                        .onFailure {
+                            _state.update { it.copy(isDeleting = false) }
+                            _effects.send(DebtDetailEffect.ShowMessage("No se pudo eliminar la deuda"))
+                        }
+                }
 
                 is DebtDetailIntent.UpdateReminder ->
                     updateReminder(debtId, intent.reminder)
