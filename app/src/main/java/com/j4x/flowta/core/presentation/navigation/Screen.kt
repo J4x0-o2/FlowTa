@@ -6,6 +6,8 @@ sealed class Screen(val route: String) {
     data object Goals        : Screen("goals")
     data object Metrics      : Screen("metrics")
     data object History      : Screen("history")
+    data object Debts        : Screen("debts")
+    data object NewDebt      : Screen("debts/new")
 
     data class HistoryMonth(val year: String = "{year}", val month: String = "{month}") :
         Screen("history_month/{year}/{month}") {
@@ -20,5 +22,10 @@ sealed class Screen(val route: String) {
     data class GoalDetail(val goalId: String = "{goalId}") :
         Screen("goal_detail/{goalId}") {
         fun createRoute(id: String) = "goal_detail/$id"
+    }
+
+    data class DebtDetail(val debtId: String = "{debtId}") :
+        Screen("debt_detail/{debtId}") {
+        fun createRoute(id: String) = "debt_detail/$id"
     }
 }

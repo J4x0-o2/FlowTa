@@ -1,5 +1,6 @@
 package com.j4x.flowta
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -8,6 +9,8 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.CompositionLocalProvider
 import com.j4x.flowta.core.domain.model.CurrencyCode
 import com.j4x.flowta.core.presentation.LocalCurrencyCode
@@ -16,6 +19,7 @@ import com.j4x.flowta.core.presentation.navigation.NavGraph
 import com.j4x.flowta.core.presentation.theme.FlowTaTheme
 import com.j4x.flowta.feature.settings.domain.model.AppTheme
 import com.j4x.flowta.feature.settings.presentation.SettingsViewModel
+import com.j4x.flowta.feature.debts.data.work.AndroidDebtReminderNotifier
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -23,8 +27,13 @@ class MainActivity : ComponentActivity() {
 
     private val settingsViewModel: SettingsViewModel by viewModels()
 
+    /** Debt id from a tapped reminder notification, until the NavGraph has opened its detail. */
+    private var pendingDebtId by mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // A recreated activity (rotation) keeps its launch intent; only a fresh launch should navigate.
+        if (savedInstanceState == null) pendingDebtId = debtIdFrom(intent)
         enableEdgeToEdge()
         setContent {
             val state by settingsViewModel.state.collectAsStateWithLifecycle()
@@ -41,9 +50,18 @@ class MainActivity : ComponentActivity() {
                     LocalCurrencySymbol provides currencySymbol,
                     LocalCurrencyCode   provides currencyCode
                 ) {
-                    NavGraph()
+                    NavGraph(pendingDebtId = pendingDebtId, onPendingDebtHandled = { pendingDebtId = null })
                 }
             }
         }
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        debtIdFrom(intent)?.let { pendingDebtId = it }
+    }
+
+    private fun debtIdFrom(intent: Intent?): String? =
+        intent?.getStringExtra(AndroidDebtReminderNotifier.EXTRA_DEBT_ID)?.takeIf { it.isNotBlank() }
 }
