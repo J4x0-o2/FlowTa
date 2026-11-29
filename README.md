@@ -153,8 +153,9 @@ Toda la información (cuentas, movimientos, categorías y preferencias) se guard
 
 ## Estado y próximos pasos
 
-La app es funcional: registro, cuentas, deudas, métricas, historial, reinicio y borrado de datos están implementados y cubiertos por pruebas unitarias.
+La app es funcional y está cubierta por pruebas unitarias: registro de movimientos, cuentas, deudas con abonos y recordatorios, métricas, historial, reinicio y borrado de datos. La integración con MiCuadre está completa desde FlowTa 1.1.0 y MiCuadre 1.4.0, probada de punta a punta en emulador.
+
+Pendiente:
 
 - **Metas de ahorro:** el modelo de datos y los repositorios existen, pero la pantalla `GoalsScreen` es todavía un marcador de posición.
-- **Integración con MiCuadre:** completa desde FlowTa 1.1.0 y MiCuadre 1.4.0, probada de punta a punta en emulador.
 - **Pruebas instrumentadas:** no hay `androidTestImplementation` configurado.
