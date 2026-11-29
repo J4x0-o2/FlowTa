@@ -53,7 +53,7 @@ Artboards (row "Deudas"): ProfileDebts (entry), DebtsList, DebtNew, DebtDetail, 
   notification channel, cancel on paid-off / delete. Validate one-time reminder date
   (not in the past). POST_NOTIFICATIONS runtime request -> T4 (worker skips posting
   without it but still reschedules); notification carries extra `debt_id` for T4 deep link.
-- [ ] T4 UI: Profile "Mis Deudas" section, navigation, list, new debt, detail, payment sheet.
+- [x] T4 UI: Profile "Mis Deudas" section, navigation, list, new debt, detail, payment sheet.
 - [ ] T5 Release 1.3.0: version bump, README "Novedades en 1.3.0", emulator smoke test.
 
 ## Acceptance criteria
@@ -77,6 +77,7 @@ emulator smoke test on `Pixel_6`.
 | T1 | delegated (writer trigger: 2+ non-trivial files) | ca51c6c | testDebugUnitTest 347 green; assembleDebug OK; verifyStagingFlowTaDatabaseMigration OK (up-to-date from completed run); debug/release verify reported OK by writer | high risk → granted → 4-lens approved, acknowledged (lineage review-334f1a1feab8d07c); 10 advisory findings, follow-ups folded into T2/T3 |
 | T2 | delegated (writer trigger: 2+ non-trivial files) | 4ee1594 | RED observed (20 failing); testDebugUnitTest 367 green; assembleDebug OK; no schema change | medium, review_due=false (under_budget, 472 lines since ca51c6c) — pending in slice; parent spot check: Debt+AccountReset tests green |
 | T3 | delegated (writer trigger: 2+ non-trivial files) | 18d9f0b | RED observed (46 failing of 98 in debts tests); testDebugUnitTest 421 green; assembleDebug OK; no schema change | medium, review_due=false (under_budget, 1535 lines since ca51c6c) — pending in slice; parent spot check: Debt tests green |
+| T4 | delegated (writer trigger: 2+ non-trivial files) | 501388a, f727d02, 45918af | RED observed (48 failing of 48 new presentation/use-case tests; NewDebt RED at compile level); testDebugUnitTest 478 green; assembleDebug OK; no schema change; emulator test pending (parent) | pending |
 
 ## Next step
-T4 UI. Reviewed boundary: ca51c6c.
+T5 release 1.3.0 after the emulator smoke test of T4. Reviewed boundary: ca51c6c.
