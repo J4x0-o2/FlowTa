@@ -7,12 +7,16 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.j4x.flowta.feature.accounts.presentation.AccountDetailScreen
+import com.j4x.flowta.feature.debts.presentation.DebtDetailScreen
+import com.j4x.flowta.feature.debts.presentation.DebtsScreen
+import com.j4x.flowta.feature.debts.presentation.NewDebtScreen
 import com.j4x.flowta.feature.goals.presentation.GoalDetailScreen
 import com.j4x.flowta.feature.goals.presentation.GoalsScreen
 import com.j4x.flowta.feature.history.presentation.HistoryMonthScreen
@@ -22,7 +26,7 @@ import com.j4x.flowta.feature.profile.presentation.ProfileScreen
 import com.j4x.flowta.feature.transactions.presentation.TransactionScreen
 
 @Composable
-fun NavGraph() {
+fun NavGraph(pendingDebtId: String? = null, onPendingDebtHandled: () -> Unit = {}) {
     val navController = rememberNavController()
 
     // Duración común corta + easing de desaceleración: transiciones ágiles y consistentes.
@@ -62,6 +66,18 @@ fun NavGraph() {
         composable(Screen.Goals.route) {
             GoalsScreen(navController = navController)
         }
+        composable(Screen.Debts.route) {
+            DebtsScreen(navController = navController)
+        }
+        composable(Screen.NewDebt.route) {
+            NewDebtScreen(navController = navController)
+        }
+        composable(
+            route = Screen.DebtDetail().route,
+            arguments = listOf(navArgument("debtId") { type = NavType.StringType })
+        ) {
+            DebtDetailScreen(navController = navController)
+        }
         composable(Screen.Metrics.route) {
             MetricsScreen(navController = navController)
         }
@@ -89,6 +105,19 @@ fun NavGraph() {
         ) { backStackEntry ->
             val goalId = backStackEntry.arguments?.getString("goalId") ?: return@composable
             GoalDetailScreen(goalId = goalId, navController = navController)
+        }
+    }
+
+    // Notification tap: open the debt detail once the graph is attached.
+    LaunchedEffect(pendingDebtId) {
+        pendingDebtId?.let { id ->
+            val (list, detail) = debtReminderRoutes(id)
+            navController.navigate(list) {
+                popUpTo(navController.graph.startDestinationId)
+                launchSingleTop = true
+            }
+            navController.navigate(detail) { launchSingleTop = true }
+            onPendingDebtHandled()
         }
     }
 }
