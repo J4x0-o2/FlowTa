@@ -1,8 +1,10 @@
 package com.j4x.flowta
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -12,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import com.j4x.flowta.core.domain.model.CurrencyCode
 import com.j4x.flowta.core.presentation.LocalCurrencyCode
 import com.j4x.flowta.core.presentation.LocalCurrencySymbol
@@ -42,6 +45,14 @@ class MainActivity : ComponentActivity() {
                 AppTheme.LIGHT  -> false
                 AppTheme.SYSTEM -> isSystemInDarkTheme()
             }
+            // System bar icons follow the app theme (Settings), not the device's dark mode.
+            DisposableEffect(isDark) {
+                enableEdgeToEdge(
+                    statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { isDark },
+                    navigationBarStyle = SystemBarStyle.auto(LightNavScrim, DarkNavScrim) { isDark }
+                )
+                onDispose {}
+            }
             val currencyCode   = CurrencyCode.entries
                 .find { it.displayCode == state.preferences.currencyCode } ?: CurrencyCode.USD
             val currencySymbol = currencyCode.symbol
@@ -65,3 +76,7 @@ class MainActivity : ComponentActivity() {
     private fun debtIdFrom(intent: Intent?): String? =
         intent?.getStringExtra(AndroidDebtReminderNotifier.EXTRA_DEBT_ID)?.takeIf { it.isNotBlank() }
 }
+
+// Same scrims androidx.activity uses by default for three-button navigation.
+private val LightNavScrim = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
+private val DarkNavScrim = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
