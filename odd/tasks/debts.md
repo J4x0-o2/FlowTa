@@ -91,7 +91,11 @@ Profile summary; list (hero, Próximo pago, card, reminder label); detail; payme
 Profile "No debes nada por ahora · Ver deudas saldadas"; Categorías unchanged.
 Not exercised on device: notification firing/tap, reminder edit sheet, delete, dark theme.
 Polish found:
-- P1 "a. m.." double period in the "Te aviso…" line.
-- P2 Payment rows render as separate cards; design shows them inside the "Abonos" card.
-- P3 Paid-off debt still shows its reminder label ("Mensual · día 10"); should read as off.
+- P1 "a. m.." double period in the "Te aviso…" line. FIXED a7770c9
+- P2 Payment rows render as separate cards; design shows them inside the "Abonos" card. FIXED a7770c9
+- P3 Paid-off debt still shows its reminder label ("Mensual · día 10"); should read as off. FIXED a7770c9 ("Apagado · deuda saldada"; deadline drops its countdown)
 
+Polish (a7770c9, inline, TDD): RED = DebtsTextTest compile errors (isPaidOff, deadlineDetailLabel, confirmationTail); GREEN = 481 tests, 0 failures; assembleDebug OK; re-verified P1–P3 on Pixel_6.
+
+## Next step
+T5 release 1.3.0.
