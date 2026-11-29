@@ -16,6 +16,7 @@ import androidx.navigation.navArgument
 import com.j4x.flowta.feature.accounts.presentation.AccountDetailScreen
 import com.j4x.flowta.feature.debts.presentation.DebtDetailScreen
 import com.j4x.flowta.feature.debts.presentation.DebtsScreen
+import com.j4x.flowta.feature.debts.presentation.NewDebtScreen
 import com.j4x.flowta.feature.goals.presentation.GoalDetailScreen
 import com.j4x.flowta.feature.goals.presentation.GoalsScreen
 import com.j4x.flowta.feature.history.presentation.HistoryMonthScreen
@@ -67,6 +68,9 @@ fun NavGraph(pendingDebtId: String? = null, onPendingDebtHandled: () -> Unit = {
         }
         composable(Screen.Debts.route) {
             DebtsScreen(navController = navController)
+        }
+        composable(Screen.NewDebt.route) {
+            NewDebtScreen(navController = navController)
         }
         composable(
             route = Screen.DebtDetail().route,
