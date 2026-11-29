@@ -74,6 +74,10 @@ import com.j4x.flowta.feature.types.presentation.TypesBottomSheet
 import com.j4x.flowta.feature.types.presentation.TypesIntent
 import com.j4x.flowta.feature.types.presentation.TypesViewModel
 import com.j4x.flowta.core.presentation.format.Formatters
+import com.j4x.flowta.feature.debts.presentation.ConsumeNavMessage
+import com.j4x.flowta.feature.debts.presentation.DebtsSummaryCard
+import com.j4x.flowta.feature.debts.presentation.DebtsViewModel
+import com.j4x.flowta.feature.debts.presentation.rememberMoney
 
 private enum class ActiveSheet { SETTINGS, NEW_ACCOUNT, INCOME_TYPES, EXPENSE_TYPES, TRANSFER_TYPES }
 
@@ -84,14 +88,18 @@ fun ProfileScreen(navController: NavController) {
     val typesViewModel: TypesViewModel = hiltViewModel()
 
     val connectedAppsViewModel: ConnectedAppsViewModel = hiltViewModel()
+    val debtsViewModel: DebtsViewModel = hiltViewModel()
 
     val accountState by accountViewModel.state.collectAsStateWithLifecycle()
     val typesState by typesViewModel.state.collectAsStateWithLifecycle()
     val connectedApps by connectedAppsViewModel.state.collectAsStateWithLifecycle()
+    val debtsState by debtsViewModel.state.collectAsStateWithLifecycle()
+    val money = rememberMoney()
 
     var activeSheet by remember { mutableStateOf<ActiveSheet?>(null) }
     var showLogoutDialog by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
+    ConsumeNavMessage(navController, snackbarHostState)
 
     LaunchedEffect(Unit) {
         accountViewModel.effects.collect { effect ->
@@ -186,6 +194,61 @@ fun ProfileScreen(navController: NavController) {
                     AccountCard(
                         account = account,
                         onClick = { accountViewModel.onIntent(AccountIntent.NavigateToDetail(account.id)) }
+                    )
+                }
+            }
+
+            // Mis Deudas
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Mis Deudas", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Surface(
+                        onClick = { navController.navigate(Screen.NewDebt.route) },
+                        shape = RoundedCornerShape(20.dp),
+                        color = Indigo500
+                    ) {
+                        Text(
+                            "+ Nueva",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color.White,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+                        )
+                    }
+                }
+            }
+            item {
+                if (debtsState.pending.isEmpty() && debtsState.settled.isEmpty()) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            "No tienes deudas registradas",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+                        )
+                    }
+                } else if (debtsState.pending.isEmpty()) {
+                    Surface(
+                        onClick = { navController.navigate(Screen.Debts.route) },
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant
+                    ) {
+                        Text(
+                            "No debes nada por ahora · Ver deudas saldadas",
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.fillMaxWidth().padding(16.dp)
+                        )
+                    }
+                } else {
+                    DebtsSummaryCard(
+                        state = debtsState,
+                        money = money,
+                        onOpen = { navController.navigate(Screen.Debts.route) }
                     )
                 }
             }
