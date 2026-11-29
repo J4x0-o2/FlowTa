@@ -7,12 +7,22 @@
 ## Cómo instalar
 
 FlowTa se distribuye desde las [releases de GitHub](https://github.com/J4x0-o2/FlowTa/releases/latest)
-(versión actual **1.2.0**). Requiere Android 10 o superior. Descarga `FlowTa-<versión>.apk`, ábrelo y
+(versión actual **1.3.0**). Requiere Android 10 o superior. Descarga `FlowTa-<versión>.apk`, ábrelo y
 permite la instalación desde esa fuente cuando Android lo pida; también puedes agregar la URL del
 repositorio en [Obtainium](https://github.com/ImranR98/Obtainium) para recibir avisos de versiones nuevas.
 
 Desde la 1.1.0 la app se firma con el mismo certificado que MiCuadre (necesario para la integración).
 Si tienes instalada una versión firmada con otro certificado, Android no deja actualizarla encima.
+
+## Novedades en 1.3.0
+
+- **Deudas.** Registra lo que debes, cada deuda por separado: nombre, a quién le debes, monto total y fecha límite opcional. Desde *Perfil › Mis Deudas* ves el total que debes y entras a la lista, con su barra de avance y el próximo pago.
+- **Abonos.** Cada abono sale de una cuenta, baja su saldo y aparece en el inicio como un gasto de la categoría *Deudas* (se crea sola). Hay atajos para repetir el último abono o pagar todo, y la deuda queda *Saldada* al llegar a cero.
+- **Recordatorios de pago.** Opcionales al crear la deuda o después: una vez, cada semana o cada mes, a la hora que elijas. Al tocar la notificación se abre la deuda, y el recordatorio se apaga solo al saldarla o eliminarla. Android pide permiso para mostrar notificaciones; si lo niegas, la deuda se guarda igual.
+- **Reiniciar una cuenta conserva los abonos.** Si reinicias una cuenta desde la que abonaste, los abonos siguen registrados en la deuda (cuenta, monto y fecha) y el saldo de la deuda no cambia.
+- **Tema oscuro.** La hora y la batería de la barra de estado se ven claras cuando FlowTa está en tema oscuro, aunque el teléfono esté en tema claro.
+
+Actualiza encima de la 1.2.0 sin perder datos: la base pasa a la versión 3 (agrega las tablas de deudas y abonos) y los datos existentes se conservan.
 
 ## Novedades en 1.2.0
 
@@ -42,7 +52,8 @@ Actualiza encima de la 1.1.0 sin perder datos: el esquema de la base no cambia y
   - Cada categoría conserva el mismo color en todas las vistas.
 - **Historial por semana, mes y año.** Neto anual, desglose por mes y, al abrir un mes, desglose por semana (lunes a domingo). Cada tarjeta muestra ingresos, gastos y una barra con qué parte de lo ganado se gastó; si se gastó más de lo ganado, la barra se pone roja y dice por cuánto. Los límites se calculan con la fecha local del dispositivo.
 - **Montos según la moneda.** El separador de miles aparece dentro del campo mientras escribes (`373929` → `373,929`). En COP, `5.000` y `5,000` significan cinco mil; al pegar un monto con decimales en COP se descartan los decimales, y en USD/EUR se reconocen formatos como `1,234.56` y `1.234,56`.
-- **Reiniciar una cuenta.** Borra los movimientos de una cuenta y la deja con el saldo inicial que indiques.
+- **Deudas y abonos.** Cada deuda lleva su saldo, su historial de abonos y un recordatorio de pago opcional (una vez, semanal o mensual). Los abonos salen de una cuenta y se registran como gastos de la categoría *Deudas*.
+- **Reiniciar una cuenta.** Borra los movimientos de una cuenta y la deja con el saldo inicial que indiques; los abonos a deudas hechos desde ella se conservan.
 - **Borrar todos los datos.** Desde Ajustes, con confirmación escribiendo `BORRAR`; la app queda como recién instalada.
 - **Ajustes.** Tema claro u oscuro y moneda COP, USD o EUR.
 - **Integración con MiCuadre.** MiCuadre puede registrar en FlowTa, como ingreso, cada carrera terminada. Al conectarla eliges el tipo de ingreso y una cuenta para las carreras en efectivo y otra para las de transferencia. Las apps conectadas se ven y se desconectan desde Perfil.
@@ -106,6 +117,7 @@ app/src/main/java/com/j4x/flowta/
     ├── profile/         # perfil: capital total, cuentas y categorías
     ├── settings/        # tema, moneda, borrado de datos
     ├── integration/     # ingresos de apps hermanas (MiCuadre): provider, conexión, apps conectadas
+    ├── debts/           # deudas, abonos y recordatorios de pago (WorkManager)
     └── goals/           # metas de ahorro (dominio y datos; interfaz pendiente)
 ```
 
@@ -114,6 +126,7 @@ app/src/main/java/com/j4x/flowta/
 - Las hojas modales (`ModalBottomSheet`) son estado local de cada pantalla, no rutas de navegación.
 - El historial y las métricas agrupan por fecha local en Kotlin (`HistoryAggregator`, `MetricsAggregator` y `MetricsPeriod`, dominio puro) y no en SQL.
 - La agrupación de burbujas del inicio es una función pura (`groupFeed`) separada de la pantalla.
+- El próximo aviso de cada recordatorio lo calcula una función pura (`DebtReminderTrigger`) y se programa como un trabajo único de WorkManager por deuda; un mensual del día 31 avisa el último día de los meses más cortos.
 - Los colores de categorías se asignan por el orden de creación de las categorías, no por hash, para que nunca se repitan entre categorías (hasta 12) y sean estables entre pantallas.
 
 ## Compilar y ejecutar
@@ -128,7 +141,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 En Windows usa `gradlew.bat` o ejecuta los comandos desde Git Bash. También puedes abrir la carpeta en Android Studio y ejecutar la configuración `app`.
 
-**Cambios de esquema.** El esquema está versionado (versión 2, snapshots `app/src/main/sqldelight/databases/1.db` y `2.db`, migraciones en `app/src/main/sqldelight/migrations/`) y las migraciones se verifican con `./gradlew verifySqlDelightMigration`. Antes de tocar un `.sq`, sigue el procedimiento de la sección *Migraciones* de [`CLAUDE.md`](CLAUDE.md).
+**Cambios de esquema.** El esquema está versionado (versión 3, snapshots `app/src/main/sqldelight/databases/1.db` a `3.db`, migraciones en `app/src/main/sqldelight/migrations/`) y las migraciones se verifican con `./gradlew verifySqlDelightMigration`. Antes de tocar un `.sq`, sigue el procedimiento de la sección *Migraciones* de [`CLAUDE.md`](CLAUDE.md).
 
 **Build de release.** El release se firma con la misma llave que MiCuadre, porque la integración usa un permiso de nivel `signature`. Configura en `local.properties` (no se versiona) `FLOWTA_KEYSTORE_FILE`, `FLOWTA_KEYSTORE_PASSWORD`, `FLOWTA_KEY_ALIAS` y `FLOWTA_KEY_PASSWORD`, o las variables de entorno del mismo nombre. Si no hay ninguna, el APK sale sin firmar; si solo hay algunas, `assembleRelease` falla antes de compilar y dice cuáles faltan.
 
@@ -136,12 +149,13 @@ En Windows usa `gradlew.bat` o ejecuta los comandos desde Git Bash. También pue
 
 ## Datos y privacidad
 
-Toda la información (cuentas, movimientos, categorías y preferencias) se guarda únicamente en el dispositivo, en una base SQLite y en DataStore. La app no pide permiso de internet, no envía datos a ningún servicio y no requiere registro. La integración con MiCuadre es local, entre apps del mismo teléfono: solo una app firmada con la misma llave puede registrar ingresos, y únicamente después de que la conectes. *Borrar todos los datos* en Ajustes elimina todo y restablece las preferencias.
+Toda la información (cuentas, movimientos, categorías y preferencias) se guarda únicamente en el dispositivo, en una base SQLite y en DataStore. La app no pide permiso de internet, no envía datos a ningún servicio y no requiere registro. La integración con MiCuadre es local, entre apps del mismo teléfono: solo una app firmada con la misma llave puede registrar ingresos, y únicamente después de que la conectes. Los recordatorios de deudas son notificaciones locales programadas en el propio teléfono. *Borrar todos los datos* en Ajustes elimina todo (incluidas deudas y recordatorios) y restablece las preferencias.
 
 ## Estado y próximos pasos
 
-La app es funcional: registro, cuentas, métricas, historial, reinicio y borrado de datos están implementados y cubiertos por pruebas unitarias.
+La app es funcional y está cubierta por pruebas unitarias: registro de movimientos, cuentas, deudas con abonos y recordatorios, métricas, historial, reinicio y borrado de datos. La integración con MiCuadre está completa desde FlowTa 1.1.0 y MiCuadre 1.4.0, probada de punta a punta en emulador.
+
+Pendiente:
 
 - **Metas de ahorro:** el modelo de datos y los repositorios existen, pero la pantalla `GoalsScreen` es todavía un marcador de posición.
-- **Integración con MiCuadre:** completa desde FlowTa 1.1.0 y MiCuadre 1.4.0, probada de punta a punta en emulador.
 - **Pruebas instrumentadas:** no hay `androidTestImplementation` configurado.

@@ -39,17 +39,37 @@ class DebtRepositoryImpl @Inject constructor(
     override fun observePayments(debtId: String): Flow<List<DebtPayment>> =
         paymentQueries.selectByDebt(debtId).asFlow().mapToList(Dispatchers.IO).map { it.map { row -> row.toDomain() } }
 
+    override suspend fun findById(id: String): Debt? = withContext(Dispatchers.IO) {
+        debtQueries.selectById(id).executeAsOneOrNull()?.toDomain()
+    }
+
     override suspend fun create(
         name: String, creditor: String, totalAmount: Double, deadline: Long?, reminder: DebtReminder?
-    ): Result<Unit> = withContext(Dispatchers.IO) {
+    ): Result<Debt> = withContext(Dispatchers.IO) {
         runCatching {
+            val id = UUID.randomUUID().toString()
+            val now = System.currentTimeMillis()
             val r = reminder.toColumns()
             debtQueries.insert(
-                UUID.randomUUID().toString(), name, creditor, totalAmount, totalAmount, deadline,
-                r.frequency, r.day, r.date, r.minute, null, System.currentTimeMillis()
+                id, name, creditor, totalAmount, totalAmount, deadline,
+                r.frequency, r.day, r.date, r.minute, null, now
             )
+            Debt(id, name, creditor, totalAmount, totalAmount, deadline, reminder, null, now)
         }
     }
+
+    override suspend fun updateReminder(debtId: String, reminder: DebtReminder?): Result<Debt> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                debtQueries.transactionWithResult {
+                    val debt = debtQueries.selectById(debtId).executeAsOneOrNull() ?: throw DebtPaymentError.DebtNotFound
+                    if (debt.paid_off_at != null) throw DebtPaymentError.DebtAlreadyPaidOff
+                    val r = reminder.toColumns()
+                    debtQueries.updateReminder(r.frequency, r.day, r.date, r.minute, debtId)
+                    debt.toDomain().copy(reminder = reminder)
+                }
+            }
+        }
 
     override suspend fun addPayment(debtId: String, accountId: String, amount: Double, note: String?): Result<Unit> =
         withContext(Dispatchers.IO) {
