@@ -207,5 +207,5 @@ private fun TimeField(form: ReminderForm, onClick: () -> Unit, modifier: Modifie
 private fun reminderConfirmation(summary: ReminderSummary): AnnotatedString = buildAnnotatedString {
     append("Te aviso ")
     withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(summary.schedule) }
-    append(". Primer aviso: ${summary.firstNotice}.")
+    append(confirmationTail(summary))
 }

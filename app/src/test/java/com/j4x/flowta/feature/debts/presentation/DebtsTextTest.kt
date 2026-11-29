@@ -43,6 +43,27 @@ class DebtsTextTest {
     }
 
     @Test
+    fun reminderDetailLabel_readsAsOffOncePaidOff() {
+        assertEquals("Apagado · deuda saldada", reminderDetailLabel(DebtReminder.Monthly(10, 540), zone, isPaidOff = true))
+        assertEquals("Apagado · deuda saldada", reminderDetailLabel(null, zone, isPaidOff = true))
+    }
+
+    @Test
+    fun deadlineDetailLabel_dropsTheCountdownOncePaidOff() {
+        val today = LocalDate.of(2026, 12, 1)
+        assertEquals("10 jun 2027 · faltan 6 meses", deadlineDetailLabel(millis(2027, 6, 10), today, zone, isPaidOff = false))
+        assertEquals("10 jun 2027", deadlineDetailLabel(millis(2027, 6, 10), today, zone, isPaidOff = true))
+    }
+
+    @Test
+    fun confirmationTail_doesNotDoubleTheFinalPeriod() {
+        val am = ReminderSummary("el 10 de cada mes a las 9:00 a. m.", "jueves 10 dic")
+        assertEquals(" Primer aviso: jueves 10 dic.", confirmationTail(am))
+        val plain = ReminderSummary("el 10 de cada mes", "jueves 10 dic")
+        assertEquals(". Primer aviso: jueves 10 dic.", confirmationTail(plain))
+    }
+
+    @Test
     fun deadlineRemaining_picksMonthsThenDays() {
         val today = LocalDate.of(2026, 12, 1)
         assertEquals("faltan 6 meses", deadlineRemaining(millis(2027, 6, 10), today, zone))

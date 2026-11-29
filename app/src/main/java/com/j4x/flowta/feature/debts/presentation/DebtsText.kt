@@ -59,10 +59,21 @@ fun reminderLabel(reminder: DebtReminder?, zone: ZoneId): String = when (reminde
     is DebtReminder.Once -> "Una vez · ${formatDayMonth(reminder.dateMillis, zone)}"
 }
 
-/** Detail label: the list label plus the time of day. */
-fun reminderDetailLabel(reminder: DebtReminder?, zone: ZoneId): String =
-    if (reminder == null) reminderLabel(null, zone)
-    else "${reminderLabel(reminder, zone)} · ${formatMinute(reminder.minuteOfDay)}"
+/** Detail label: the list label plus the time of day; a paid-off debt's reminder is cancelled. */
+fun reminderDetailLabel(reminder: DebtReminder?, zone: ZoneId, isPaidOff: Boolean = false): String = when {
+    isPaidOff -> "Apagado · deuda saldada"
+    reminder == null -> reminderLabel(null, zone)
+    else -> "${reminderLabel(reminder, zone)} · ${formatMinute(reminder.minuteOfDay)}"
+}
+
+/** Deadline row value; the countdown is dropped once the debt is paid off. */
+fun deadlineDetailLabel(deadlineMillis: Long, today: LocalDate, zone: ZoneId, isPaidOff: Boolean): String =
+    if (isPaidOff) formatDate(deadlineMillis, zone)
+    else "${formatDate(deadlineMillis, zone)} · ${deadlineRemaining(deadlineMillis, today, zone)}"
+
+/** Text after the bold schedule; a schedule ending in "a. m."/"p. m." already closes the sentence. */
+fun confirmationTail(summary: ReminderSummary): String =
+    (if (summary.schedule.endsWith(".")) "" else ".") + " Primer aviso: ${summary.firstNotice}."
 
 /** "faltan 6 meses", "falta 1 día", "vence hoy", "vencida". */
 fun deadlineRemaining(deadlineMillis: Long, today: LocalDate, zone: ZoneId): String {

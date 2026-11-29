@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.key
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -204,10 +204,15 @@ fun DebtDetailScreen(navController: NavController, viewModel: DebtDetailViewMode
                                 modifier = Modifier.padding(vertical = 8.dp)
                             )
                         }
+                        detail.payments.forEach { payment ->
+                            key(payment.id) {
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+                                PaymentRow(payment, money, zone)
+                            }
+                        }
                     }
                 }
             }
-            items(detail.payments, key = { it.id }) { payment -> PaymentRow(payment, money, zone) }
         }
     }
 
@@ -298,7 +303,7 @@ private fun DetailRows(debt: Debt, zone: ZoneId, onReminderClick: () -> Unit) {
                 DetailRow(
                     icon = Icons.Default.CalendarMonth,
                     label = "Fecha límite",
-                    value = "${formatDate(deadline, zone)} · ${deadlineRemaining(deadline, LocalDate.now(zone), zone)}",
+                    value = deadlineDetailLabel(deadline, LocalDate.now(zone), zone, debt.isPaidOff),
                     onClick = null
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
@@ -306,7 +311,7 @@ private fun DetailRows(debt: Debt, zone: ZoneId, onReminderClick: () -> Unit) {
             DetailRow(
                 icon = Icons.Default.Notifications,
                 label = "Recordatorio",
-                value = reminderDetailLabel(debt.reminder, zone),
+                value = reminderDetailLabel(debt.reminder, zone, debt.isPaidOff),
                 onClick = if (debt.isPaidOff) null else onReminderClick
             )
         }
@@ -332,27 +337,25 @@ private fun DetailRow(icon: ImageVector, label: String, value: String, onClick: 
 
 @Composable
 private fun PaymentRow(payment: DebtPayment, money: (Double) -> String, zone: ZoneId) {
-    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
-        Row(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(
+            modifier = Modifier.size(36.dp).clip(CircleShape).background(flowColors.incomeText.copy(alpha = 0.14f)),
+            contentAlignment = Alignment.Center
         ) {
-            Box(
-                modifier = Modifier.size(36.dp).clip(CircleShape).background(flowColors.incomeText.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(Icons.Default.Check, null, tint = flowColors.incomeText, modifier = Modifier.size(18.dp))
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(formatDayDate(payment.createdAt, zone), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                Text(
-                    "desde ${payment.fromAccountName}" + (payment.note?.let { " · $it" } ?: ""),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Text("-${money(payment.amount)}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = flowColors.incomeText)
+            Icon(Icons.Default.Check, null, tint = flowColors.incomeText, modifier = Modifier.size(18.dp))
         }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(formatDayDate(payment.createdAt, zone), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            Text(
+                "desde ${payment.fromAccountName}" + (payment.note?.let { " · $it" } ?: ""),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Text("-${money(payment.amount)}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = flowColors.incomeText)
     }
 }
