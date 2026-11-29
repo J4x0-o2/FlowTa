@@ -20,8 +20,8 @@ class DatabaseSchemaTest {
     }
 
     @Test
-    fun schemaVersion_isTwo_afterMiCuadreIntegrationMigration() {
-        assertEquals(2L, FlowTaDatabase.Schema.version)
+    fun schemaVersion_isThree_afterDebtsMigration() {
+        assertEquals(3L, FlowTaDatabase.Schema.version)
     }
 
     @Test
@@ -39,7 +39,7 @@ class DatabaseSchemaTest {
         )
         assertEquals(
             setOf(
-                "account", "goal", "goal_contribution",
+                "account", "debt", "debt_payment", "goal", "goal_contribution",
                 "integration_link", "internal_transfer", "transaction_type", "user_transaction"
             ),
             tables

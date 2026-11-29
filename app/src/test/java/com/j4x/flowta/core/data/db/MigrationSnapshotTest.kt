@@ -140,6 +140,46 @@ class MigrationSnapshotTest {
         fresh.close()
     }
 
+    // --- v2 -> v3 migration (debts) -------------------------------------------------------
+
+    private fun v2Driver(): JdbcSqliteDriver {
+        val snapshot = File("src/main/sqldelight/databases/2.db")
+        assertTrue("Missing frozen snapshot ${snapshot.path}", snapshot.exists())
+        val copy = File.createTempFile("flowta-v2", ".db").apply { deleteOnExit() }
+        snapshot.copyTo(copy, overwrite = true)
+        return JdbcSqliteDriver("jdbc:sqlite:${copy.path}")
+    }
+
+    private fun JdbcSqliteDriver.migratedFromV2(): JdbcSqliteDriver {
+        exec("INSERT INTO account(id, name, type, balance, created_at) VALUES('a1','Cash','CASH',10.0,1)")
+        FlowTaDatabase.Schema.migrate(this, 2, 3)
+        return this
+    }
+
+    @Test
+    fun migrateV2ToV3_createsDebtTablesThatRoundTrip() {
+        val driver = v2Driver().migratedFromV2()
+        driver.exec("INSERT INTO debt VALUES('d1','Car','Bank',500.0,500.0,NULL,'WEEKLY',3,NULL,540,NULL,1)")
+        driver.exec("INSERT INTO debt_payment VALUES('p1','d1','a1',NULL,50.0,NULL,2)")
+        assertEquals(1L, driver.scalarLong("SELECT COUNT(*) FROM debt WHERE reminder_frequency = 'WEEKLY'"))
+        assertEquals(1L, driver.scalarLong("SELECT COUNT(*) FROM debt_payment WHERE debt_id = 'd1'"))
+        assertEquals(1L, driver.scalarLong("SELECT COUNT(*) FROM account WHERE id = 'a1'"))
+        driver.close()
+    }
+
+    @Test
+    fun migratedV2Schema_matchesFreshCreate() {
+        val migrated = v2Driver().also { FlowTaDatabase.Schema.migrate(it, 2, 3) }
+        val fresh = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).also { FlowTaDatabase.Schema.create(it) }
+        for (t in listOf("debt", "debt_payment", "account", "user_transaction")) {
+            assertEquals(t, columns(fresh, t), columns(migrated, t))
+        }
+        assertEquals(indexes(fresh), indexes(migrated))
+        assertFalse(columns(migrated, "debt").isEmpty())
+        migrated.close()
+        fresh.close()
+    }
+
     private fun columns(d: JdbcSqliteDriver, table: String): List<String> =
         d.executeQuery(null, "SELECT name || ':' || type || ':' || \"notnull\" || ':' || pk FROM pragma_table_info('$table') ORDER BY cid", { c ->
             val out = mutableListOf<String>()

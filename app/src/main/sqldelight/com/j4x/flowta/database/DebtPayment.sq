@@ -1,0 +1,30 @@
+CREATE TABLE IF NOT EXISTS debt_payment (
+    id              TEXT    NOT NULL PRIMARY KEY,
+    debt_id         TEXT    NOT NULL REFERENCES debt(id),
+    from_account_id TEXT    NOT NULL REFERENCES account(id),
+    transaction_id  TEXT,
+    amount          REAL    NOT NULL,
+    note            TEXT,
+    created_at      INTEGER NOT NULL
+);
+
+selectByDebt:
+SELECT dp.id, dp.amount, dp.note, dp.transaction_id, dp.created_at,
+       a.name AS from_account_name
+FROM debt_payment dp
+JOIN account a ON dp.from_account_id = a.id
+WHERE dp.debt_id = ?
+ORDER BY dp.created_at DESC;
+
+insert:
+INSERT INTO debt_payment(id, debt_id, from_account_id, transaction_id, amount, note, created_at)
+VALUES(?, ?, ?, ?, ?, ?, ?);
+
+deleteByDebt:
+DELETE FROM debt_payment WHERE debt_id = ?;
+
+deleteByAccount:
+DELETE FROM debt_payment WHERE from_account_id = ?;
+
+deleteAll:
+DELETE FROM debt_payment;

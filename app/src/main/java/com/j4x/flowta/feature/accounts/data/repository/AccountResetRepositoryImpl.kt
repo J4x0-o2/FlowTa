@@ -1,6 +1,8 @@
 package com.j4x.flowta.feature.accounts.data.repository
 
 import com.j4x.flowta.database.AccountQueries
+import com.j4x.flowta.database.DebtPaymentQueries
+import com.j4x.flowta.database.DebtQueries
 import com.j4x.flowta.database.GoalContributionQueries
 import com.j4x.flowta.database.GoalQueries
 import com.j4x.flowta.database.InternalTransferQueries
@@ -15,7 +17,9 @@ class AccountResetRepositoryImpl @Inject constructor(
     private val transactionQueries: TransactionQueries,
     private val transferQueries: InternalTransferQueries,
     private val goalQueries: GoalQueries,
-    private val contributionQueries: GoalContributionQueries
+    private val contributionQueries: GoalContributionQueries,
+    private val debtQueries: DebtQueries,
+    private val debtPaymentQueries: DebtPaymentQueries
 ) : AccountResetRepository {
 
     override suspend fun countMovements(accountId: String): Result<Long> =
@@ -34,6 +38,9 @@ class AccountResetRepositoryImpl @Inject constructor(
                     // from the goals' progress, then delete them.
                     goalQueries.subtractAccountContributions(accountId)
                     contributionQueries.deleteByAccount(accountId)
+                    // Debt payments from this account: give them back to the debts, then delete them.
+                    debtQueries.restoreAccountPayments(accountId)
+                    debtPaymentQueries.deleteByAccount(accountId)
                     transactionQueries.deleteByAccount(accountId)
                     transferQueries.deleteByAccount(accountId)
                     accountQueries.updateBalance(startingBalance, accountId)

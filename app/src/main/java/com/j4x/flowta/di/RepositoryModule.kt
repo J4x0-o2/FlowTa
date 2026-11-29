@@ -4,6 +4,8 @@ import com.j4x.flowta.feature.accounts.data.repository.AccountRepositoryImpl
 import com.j4x.flowta.feature.accounts.domain.repository.AccountRepository
 import com.j4x.flowta.feature.accounts.data.repository.AccountResetRepositoryImpl
 import com.j4x.flowta.feature.accounts.domain.repository.AccountResetRepository
+import com.j4x.flowta.feature.debts.data.repository.DebtRepositoryImpl
+import com.j4x.flowta.feature.debts.domain.repository.DebtRepository
 import com.j4x.flowta.feature.goals.data.repository.GoalRepositoryImpl
 import com.j4x.flowta.feature.goals.domain.repository.GoalRepository
 import com.j4x.flowta.feature.history.data.repository.HistoryRepositoryImpl
@@ -52,6 +54,9 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun bindGoalRepository(impl: GoalRepositoryImpl): GoalRepository
+
+    @Binds @Singleton
+    abstract fun bindDebtRepository(impl: DebtRepositoryImpl): DebtRepository
 
     @Binds @Singleton
     abstract fun bindMetricsRepository(impl: MetricsRepositoryImpl): MetricsRepository
