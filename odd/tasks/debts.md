@@ -79,9 +79,6 @@ emulator smoke test on `Pixel_6`.
 | T3 | delegated (writer trigger: 2+ non-trivial files) | 18d9f0b | RED observed (46 failing of 98 in debts tests); testDebugUnitTest 421 green; assembleDebug OK; no schema change | medium, review_due=false (under_budget, 1535 lines since ca51c6c) — pending in slice; parent spot check: Debt tests green |
 | T4 | delegated (writer trigger: 2+ non-trivial files) | 501388a, f727d02, 45918af | RED observed (48 failing of 48 new presentation/use-case tests; NewDebt RED at compile level); testDebugUnitTest 478 green; assembleDebug OK; no schema change; emulator test pending (parent) | medium, review_due=false (under_budget per assess vs ca51c6c) — pending in slice |
 
-## Next step
-T5 release 1.3.0 after the emulator smoke test of T4. Reviewed boundary: ca51c6c.
-
 ## Emulator smoke test (2026-11-29, Pixel_6, debug build of 45918af)
 Passed: migration on existing data; Profile "Mis Deudas" empty state; new debt form (monthly day 10,
 deadline picker, live "Te aviso…" line); POST_NOTIFICATIONS prompt (denied → still saved);
@@ -98,4 +95,4 @@ Polish found:
 Polish (a7770c9, inline, TDD): RED = DebtsTextTest compile errors (isPaidOff, deadlineDetailLabel, confirmationTail); GREEN = 481 tests, 0 failures; assembleDebug OK; re-verified P1–P3 on Pixel_6.
 
 ## Next step
-T5 release 1.3.0.
+T5 release 1.3.0. Reviewed boundary: ca51c6c.
