@@ -2,7 +2,6 @@ package com.j4x.flowta.feature.accounts.data.repository
 
 import com.j4x.flowta.database.AccountQueries
 import com.j4x.flowta.database.DebtPaymentQueries
-import com.j4x.flowta.database.DebtQueries
 import com.j4x.flowta.database.GoalContributionQueries
 import com.j4x.flowta.database.GoalQueries
 import com.j4x.flowta.database.InternalTransferQueries
@@ -18,7 +17,6 @@ class AccountResetRepositoryImpl @Inject constructor(
     private val transferQueries: InternalTransferQueries,
     private val goalQueries: GoalQueries,
     private val contributionQueries: GoalContributionQueries,
-    private val debtQueries: DebtQueries,
     private val debtPaymentQueries: DebtPaymentQueries
 ) : AccountResetRepository {
 
@@ -38,9 +36,10 @@ class AccountResetRepositoryImpl @Inject constructor(
                     // from the goals' progress, then delete them.
                     goalQueries.subtractAccountContributions(accountId)
                     contributionQueries.deleteByAccount(accountId)
-                    // Debt payments from this account: give them back to the debts, then delete them.
-                    debtQueries.restoreAccountPayments(accountId)
-                    debtPaymentQueries.deleteByAccount(accountId)
+                    // Debt payments stay: the money already left the account, so undoing them on
+                    // reset would let the user pay twice. Only their link to the deleted
+                    // "Deudas" movements is cleared; the debt balance is untouched.
+                    debtPaymentQueries.clearTransactionLinkByAccount(accountId)
                     transactionQueries.deleteByAccount(accountId)
                     transferQueries.deleteByAccount(accountId)
                     accountQueries.updateBalance(startingBalance, accountId)

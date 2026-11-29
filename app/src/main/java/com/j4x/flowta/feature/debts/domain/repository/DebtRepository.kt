@@ -13,6 +13,13 @@ interface DebtRepository {
     /** The new debt starts with balance == [totalAmount]. */
     suspend fun create(name: String, creditor: String, totalAmount: Double, deadline: Long?, reminder: DebtReminder?): Result<Unit>
 
-    /** Deletes the debt and its payments. */
+    /**
+     * Registers a payment atomically: an EXPENSE movement ("Deudas") on [accountId], the account
+     * balance, the payment row and the debt balance (setting `paid_off_at` when it reaches 0).
+     * Fails with a [com.j4x.flowta.feature.debts.domain.model.DebtPaymentError] when invalid.
+     */
+    suspend fun addPayment(debtId: String, accountId: String, amount: Double, note: String?): Result<Unit>
+
+    /** Deletes the debt and its payments; the expense movements they created stay. */
     suspend fun delete(id: String): Result<Unit>
 }

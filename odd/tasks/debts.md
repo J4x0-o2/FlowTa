@@ -23,6 +23,12 @@ Artboards (row "Deudas"): ProfileDebts (entry), DebtsList, DebtNew, DebtDetail, 
 - Payment: amount (≤ remaining balance), source account, optional note. It lowers the
   account balance and shows up in the feed as an EXPENSE of category "Deudas"
   (category created on demand if missing).
+- Account reset keeps debt payments (account + amount); debt balance unchanged; their link
+  to the deleted movement is cleared. Rationale: the money already left the account, so
+  undoing payments on reset would let the user pay twice.
+- Deleting a debt removes the debt and its payments; the "Deudas" expense movements stay.
+- Delete-account cleanup of debt payments is deferred until a delete-account UI exists
+  (no UI calls `DeleteAccountUseCase` and FK enforcement is off).
 - Paid-off debts move to a collapsed "Saldadas" group.
 
 ## Constraints
@@ -38,12 +44,11 @@ Artboards (row "Deudas"): ProfileDebts (entry), DebtsList, DebtNew, DebtDetail, 
 
 ## Tasks
 - [x] T1 Data: `debt` + `debt_payment` tables, migration `2.sqm`, schema snapshot, domain
-  models, `DebtRepository`, create/list/detail/delete use cases; account reset and
-  wipe-all cleanup cover debts (delete-account cleanup moved to T2).
-- [ ] T2 Payments: `AddDebtPaymentUseCase` in one DB transaction (payment row, expense
-  movement "Deudas", account balance, debt balance, paid-off state). Also: delete-account
-  cleanup for debt payments (FK on `debt_payment.from_account_id`); single source of truth
-  for paid-off (`paid_off_at`); test that `restoreAccountPayments` caps at the total.
+  models, `DebtRepository`, create/list/detail/delete use cases; wipe-all cleanup covers
+  debts. Account reset keeps debt payments (decision changed 2026-11-28, done in T2).
+- [x] T2 Payments: `AddDebtPaymentUseCase` in one DB transaction (payment row, expense
+  movement "Deudas", account balance, debt balance, paid-off state); `paid_off_at` is the
+  single source of truth for paid-off; account reset keeps payments (link cleared).
 - [ ] T3 Reminders: next-trigger calculation, WorkManager worker + scheduler,
   notification channel, cancel on paid-off / delete. Validate one-time reminder date
   (not in the past).
@@ -69,6 +74,7 @@ emulator smoke test on `Pixel_6`.
 | Task | Route | Commit | Checks | Review |
 |------|-------|--------|--------|--------|
 | T1 | delegated (writer trigger: 2+ non-trivial files) | ca51c6c | testDebugUnitTest 347 green; assembleDebug OK; verifyStagingFlowTaDatabaseMigration OK (up-to-date from completed run); debug/release verify reported OK by writer | high risk → granted → 4-lens approved, acknowledged (lineage review-334f1a1feab8d07c); 10 advisory findings, follow-ups folded into T2/T3 |
+| T2 | delegated (writer trigger: 2+ non-trivial files) | 4ee1594 | RED observed (20 failing); testDebugUnitTest 367 green; assembleDebug OK; no schema change | medium, review_due=false (under_budget, 472 lines since ca51c6c) — pending in slice; parent spot check: Debt+AccountReset tests green |
 
 ## Next step
-T2 payments (AddDebtPaymentUseCase) + review follow-ups. Reviewed boundary: ca51c6c.
+T3 reminders. Reviewed boundary: ca51c6c.

@@ -105,21 +105,20 @@ class DebtDataTest {
     }
 
     @Test
-    fun restoreAccountPayments_addsAmountsBack_capsAtTotal_andClearsPaidOff() {
-        debt("d1", 100.0, 50.0, 1)                       // 50 owed after a 30 (a) + 20 (b) payment
-        debt("d2", 100.0, 0.0, 2, paidOffAt = 9)         // fully paid from a
-        debt("d3", 100.0, 90.0, 3)                       // untouched by a
-        db.debtPaymentQueries.insert("p1", "d1", "a", null, 30.0, null, 1)
-        db.debtPaymentQueries.insert("p2", "d1", "b", null, 20.0, null, 1)
-        db.debtPaymentQueries.insert("p3", "d2", "a", null, 100.0, null, 1)
+    fun clearTransactionLinkByAccount_keepsPaymentsAndOnlyNullsTheLinkOfThatAccount() {
+        debt("d1", 100.0, 50.0, 1)
+        db.debtPaymentQueries.insert("p1", "d1", "a", "tx1", 30.0, "n", 5)
+        db.debtPaymentQueries.insert("p2", "d1", "b", "tx2", 20.0, null, 6)
 
-        db.debtQueries.restoreAccountPayments("a")
+        db.debtPaymentQueries.clearTransactionLinkByAccount("a")
 
-        val rows = db.debtQueries.selectAll().executeAsList().associateBy { it.id }
-        assertEquals(80.0, rows.getValue("d1").balance, 0.0)
-        assertEquals(100.0, rows.getValue("d2").balance, 0.0)
-        assertNull(rows.getValue("d2").paid_off_at)
-        assertEquals(90.0, rows.getValue("d3").balance, 0.0)
+        val rows = db.debtPaymentQueries.selectByDebt("d1").executeAsList().associateBy { it.id }
+        assertEquals(2, rows.size)
+        assertNull(rows.getValue("p1").transaction_id)
+        assertEquals(30.0, rows.getValue("p1").amount, 0.0)
+        assertEquals("Cash", rows.getValue("p1").from_account_name)
+        assertEquals("tx2", rows.getValue("p2").transaction_id)
+        assertEquals(50.0, db.debtQueries.selectById("d1").executeAsOne().balance, 0.0)
     }
 
     @Test

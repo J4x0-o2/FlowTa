@@ -12,7 +12,8 @@ data class Debt(
     val createdAt: Long
 ) {
     val paidAmount: Double get() = totalAmount - balance
-    val isPaidOff: Boolean get() = paidOffAt != null || balance <= 0.0
+    /** `paidOffAt` is the single source of truth for the paid-off state. */
+    val isPaidOff: Boolean get() = paidOffAt != null
     val progress: Float
         get() = if (totalAmount > 0) (paidAmount / totalAmount).toFloat().coerceIn(0f, 1f) else 0f
 }
