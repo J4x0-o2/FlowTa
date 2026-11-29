@@ -77,7 +77,21 @@ emulator smoke test on `Pixel_6`.
 | T1 | delegated (writer trigger: 2+ non-trivial files) | ca51c6c | testDebugUnitTest 347 green; assembleDebug OK; verifyStagingFlowTaDatabaseMigration OK (up-to-date from completed run); debug/release verify reported OK by writer | high risk → granted → 4-lens approved, acknowledged (lineage review-334f1a1feab8d07c); 10 advisory findings, follow-ups folded into T2/T3 |
 | T2 | delegated (writer trigger: 2+ non-trivial files) | 4ee1594 | RED observed (20 failing); testDebugUnitTest 367 green; assembleDebug OK; no schema change | medium, review_due=false (under_budget, 472 lines since ca51c6c) — pending in slice; parent spot check: Debt+AccountReset tests green |
 | T3 | delegated (writer trigger: 2+ non-trivial files) | 18d9f0b | RED observed (46 failing of 98 in debts tests); testDebugUnitTest 421 green; assembleDebug OK; no schema change | medium, review_due=false (under_budget, 1535 lines since ca51c6c) — pending in slice; parent spot check: Debt tests green |
-| T4 | delegated (writer trigger: 2+ non-trivial files) | 501388a, f727d02, 45918af | RED observed (48 failing of 48 new presentation/use-case tests; NewDebt RED at compile level); testDebugUnitTest 478 green; assembleDebug OK; no schema change; emulator test pending (parent) | pending |
+| T4 | delegated (writer trigger: 2+ non-trivial files) | 501388a, f727d02, 45918af | RED observed (48 failing of 48 new presentation/use-case tests; NewDebt RED at compile level); testDebugUnitTest 478 green; assembleDebug OK; no schema change; emulator test pending (parent) | medium, review_due=false (under_budget per assess vs ca51c6c) — pending in slice |
 
 ## Next step
 T5 release 1.3.0 after the emulator smoke test of T4. Reviewed boundary: ca51c6c.
+
+## Emulator smoke test (2026-11-29, Pixel_6, debug build of 45918af)
+Passed: migration on existing data; Profile "Mis Deudas" empty state; new debt form (monthly day 10,
+deadline picker, live "Te aviso…" line); POST_NOTIFICATIONS prompt (denied → still saved);
+Profile summary; list (hero, Próximo pago, card, reminder label); detail; payment sheet
+(Nequi $300,000 → 7%, account balance updated; "Último abono"/"Pagar todo" chips; payoff →
+"Saldada", 100%); "Deudas" expenses in home feed, balance −$4,000,000; "Deudas" type created;
+Profile "No debes nada por ahora · Ver deudas saldadas"; Categorías unchanged.
+Not exercised on device: notification firing/tap, reminder edit sheet, delete, dark theme.
+Polish found:
+- P1 "a. m.." double period in the "Te aviso…" line.
+- P2 Payment rows render as separate cards; design shows them inside the "Abonos" card.
+- P3 Paid-off debt still shows its reminder label ("Mensual · día 10"); should read as off.
+
