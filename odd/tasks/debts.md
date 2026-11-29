@@ -54,7 +54,7 @@ Artboards (row "Deudas"): ProfileDebts (entry), DebtsList, DebtNew, DebtDetail, 
   (not in the past). POST_NOTIFICATIONS runtime request -> T4 (worker skips posting
   without it but still reschedules); notification carries extra `debt_id` for T4 deep link.
 - [x] T4 UI: Profile "Mis Deudas" section, navigation, list, new debt, detail, payment sheet.
-- [ ] T5 Release 1.3.0: version bump, README "Novedades en 1.3.0", emulator smoke test.
+- [x] T5 Release 1.3.0: version bump, README "Novedades en 1.3.0", emulator smoke test.
 
 ## Acceptance criteria
 - Several debts coexist, each with its own balance and payment history.
@@ -69,7 +69,9 @@ emulator smoke test on `Pixel_6`.
 
 ## Delivery
 - Forecast: ~2000 authored lines → over the 400-line budget; one PR per task, stacked.
-- Slices: _pending_
+- Slices (stacked, one PR per branch, base of the first = feat/ui-v2-06-metrics-fixes / PR #7):
+  feat/debts-01-data (T1) → feat/debts-02-payments (T2) → feat/debts-03-reminders (T3)
+  → feat/debts-04-ui (T4 + polish + fixes) → feat/debts-05-release (T5). Not pushed yet (user decision).
 
 ## Progress
 | Task | Route | Commit | Checks | Review |
@@ -114,5 +116,11 @@ Found:
 Round 3 (76ec990): RED = NotificationRoutesTest, DebtDetailViewModelTest.isDeleting, DebtsNavMessageTest (compile);
 GREEN = 484 tests, 0 failures; assembleDebug OK; re-verified F1–F3 + snackbars on Pixel_6 (dark and light).
 
+## T5 (2026-11-29)
+versionCode 4 / versionName 1.3.0; README "Novedades en 1.3.0", features, architecture and schema v3 updated.
+Checks: testDebugUnitTest 484/0; assembleDebug + assembleRelease OK; release APK badging 1.3.0 (4), signer
+SHA-1 71:54:82:13…:6D:4A (MiCuadre key); 1.3.0 debug installed over existing data on Pixel_6, launches, no crash.
+Release APK copied to Desktop/FlowTa-1.3.0.apk (not published as a GitHub release).
+
 ## Next step
-T5 release 1.3.0. Reviewed boundary: ca51c6c.
+User decides: push branches and open the 5 stacked PRs; GitHub release v1.3.0 after merge.
