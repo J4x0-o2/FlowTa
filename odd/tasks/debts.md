@@ -94,5 +94,18 @@ Polish found:
 
 Polish (a7770c9, inline, TDD): RED = DebtsTextTest compile errors (isPaidOff, deadlineDetailLabel, confirmationTail); GREEN = 481 tests, 0 failures; assembleDebug OK; re-verified P1–P3 on Pixel_6.
 
+## Emulator round 2 (2026-11-29, build a7770c9)
+Passed: notification (forced WorkManager job) shows "Recordatorio de pago · Tarjeta Nu · te quedan $1,500,000 COP"
+on channel debt_reminders; tapping it opens that debt's detail (app in background); job rescheduled to the next
+occurrence; reminder edit Mensual→Semanal viernes replaces the job (+5d8h); reminder off removes the job;
+paying off cancelled the job; delete removes the job and keeps the "Deudas" expenses (balance unchanged);
+dark theme on Profile, form, list, detail and payment sheet.
+Not tested: notification tap from a cold start (app killed).
+Found:
+- F1 Deleting a debt opened from the notification returns to Home (its back stack) and the "Deuda eliminada"
+  snackbar is not shown there.
+- F2 Dark theme: "Ver deudas y abonar" (Indigo500 on dark card) has low contrast.
+- Pre-existing, app-wide (not debts): status bar icons stay dark in dark theme.
+
 ## Next step
 T5 release 1.3.0. Reviewed boundary: ca51c6c.
