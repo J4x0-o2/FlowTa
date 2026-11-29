@@ -23,8 +23,9 @@ VALUES(?, ?, ?, ?, ?, ?, ?);
 deleteByDebt:
 DELETE FROM debt_payment WHERE debt_id = ?;
 
-deleteByAccount:
-DELETE FROM debt_payment WHERE from_account_id = ?;
-
 deleteAll:
 DELETE FROM debt_payment;
+
+-- Keeps the payments of an account whose movements were wiped; only the link to them is lost.
+clearTransactionLinkByAccount:
+UPDATE debt_payment SET transaction_id = NULL WHERE from_account_id = ?;

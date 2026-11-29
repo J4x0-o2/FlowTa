@@ -21,9 +21,10 @@ class DebtTest {
     }
 
     @Test
-    fun isPaidOff_whenBalanceReachesZero_orPaidOffAtIsSet() {
-        assertTrue(debt(100.0, 0.0).isPaidOff)
+    fun isPaidOff_followsPaidOffAtOnly() {
         assertTrue(debt(100.0, 0.0, paidOffAt = 5).isPaidOff)
+        assertFalse(debt(100.0, 0.0).isPaidOff)
+        assertFalse(debt(100.0, 40.0).isPaidOff)
         assertEquals(1f, debt(100.0, 0.0).progress, 0f)
     }
 
