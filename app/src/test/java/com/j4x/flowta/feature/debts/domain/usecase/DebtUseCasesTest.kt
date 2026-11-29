@@ -4,6 +4,10 @@ import com.j4x.flowta.feature.debts.domain.model.Debt
 import com.j4x.flowta.feature.debts.domain.model.DebtPayment
 import com.j4x.flowta.feature.debts.domain.model.DebtReminder
 import com.j4x.flowta.feature.debts.domain.repository.DebtRepository
+import com.j4x.flowta.feature.debts.domain.reminder.DebtReminderScheduler
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -20,12 +24,15 @@ import org.junit.Test
 class DebtUseCasesTest {
 
     private val repository = mockk<DebtRepository>()
+    private val clock = Clock.fixed(Instant.parse("2026-11-28T15:00:00Z"), ZoneId.of("America/Bogota"))
     private lateinit var create: CreateDebtUseCase
 
     @Before
     fun setUp() {
-        coEvery { repository.create(any(), any(), any(), any(), any()) } returns Result.success(Unit)
-        create = CreateDebtUseCase(repository)
+        coEvery { repository.create(any(), any(), any(), any(), any()) } answers {
+            Result.success(Debt("d", arg(0), arg(1), arg(2), arg(2), arg(3), arg(4), null, 1))
+        }
+        create = CreateDebtUseCase(repository, mockk<DebtReminderScheduler>(relaxed = true), clock)
     }
 
     @Test
@@ -72,7 +79,7 @@ class DebtUseCasesTest {
     fun create_acceptsValidReminders() = runTest {
         assertTrue(create("Car", "Bank", 10.0, null, DebtReminder.Weekly(7, 0)).isSuccess)
         assertTrue(create("Car", "Bank", 10.0, null, DebtReminder.Monthly(31, 1439)).isSuccess)
-        assertTrue(create("Car", "Bank", 10.0, null, DebtReminder.Once(1_000L, 600)).isSuccess)
+        assertTrue(create("Car", "Bank", 10.0, null, DebtReminder.Once(4_000_000_000_000L, 600)).isSuccess)
     }
 
     @Test
@@ -108,7 +115,7 @@ class DebtUseCasesTest {
     fun delete_delegatesToRepository() = runTest {
         coEvery { repository.delete("d") } returns Result.success(Unit)
 
-        assertTrue(DeleteDebtUseCase(repository)("d").isSuccess)
+        assertTrue(DeleteDebtUseCase(repository, mockk(relaxed = true))("d").isSuccess)
         coVerify { repository.delete("d") }
     }
 }

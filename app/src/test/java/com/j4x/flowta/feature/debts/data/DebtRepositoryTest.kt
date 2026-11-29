@@ -281,4 +281,50 @@ class DebtRepositoryTest {
         assertEquals(1, db.transactionQueries.selectByAccount("a").executeAsList().size)
         assertEquals(60.0, accountBalance(), 0.0)
     }
+
+    @Test
+    fun create_returnsTheCreatedDebt_andFindByIdReadsIt() = runTest {
+        val reminder = DebtReminder.Weekly(3, 540)
+        val created = repository.create("Car", "Bank", 500.0, null, reminder).getOrThrow()
+
+        assertEquals(reminder, created.reminder)
+        assertEquals(500.0, created.balance, 0.0)
+        assertEquals(created.id, repository.findById(created.id)?.id)
+        assertEquals(null, repository.findById("missing"))
+    }
+
+    @Test
+    fun updateReminder_setsChangesAndClearsTheReminder() = runTest {
+        val id = newDebt()
+
+        val set = repository.updateReminder(id, DebtReminder.Monthly(31, 600)).getOrThrow()
+        assertEquals(DebtReminder.Monthly(31, 600), set.reminder)
+        assertEquals(DebtReminder.Monthly(31, 600), repository.findById(id)?.reminder)
+
+        val once = repository.updateReminder(id, DebtReminder.Once(9_000L, 60)).getOrThrow()
+        assertEquals(DebtReminder.Once(9_000L, 60), once.reminder)
+
+        val cleared = repository.updateReminder(id, null).getOrThrow()
+        assertEquals(null, cleared.reminder)
+        assertEquals(null, repository.findById(id)?.reminder)
+        assertEquals(null, debtRow(id).reminder_frequency)
+    }
+
+    @Test
+    fun updateReminder_missingDebt_failsWithDebtNotFound() = runTest {
+        val error = repository.updateReminder("missing", null).exceptionOrNull()
+
+        assertTrue(error is DebtPaymentError.DebtNotFound)
+    }
+
+    @Test
+    fun updateReminder_paidOffDebt_failsAndKeepsTheRow() = runTest {
+        val id = newDebt(total = 100.0)
+        repository.addPayment(id, "a", 100.0, null).getOrThrow()
+
+        val error = repository.updateReminder(id, DebtReminder.Weekly(1, 60)).exceptionOrNull()
+
+        assertTrue(error is DebtPaymentError.DebtAlreadyPaidOff)
+        assertEquals(null, debtRow(id).reminder_frequency)
+    }
 }

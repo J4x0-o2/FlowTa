@@ -47,12 +47,21 @@ class FlowTaApp : Application(), Configuration.Provider {
             ).apply {
                 description = "Recordatorios de metas próximas a vencer"
             }
+            val debtChannel = NotificationChannel(
+                DEBT_REMINDERS_CHANNEL_ID,
+                "Recordatorios de deudas",
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = "Avisos para pagar tus deudas"
+            }
             val manager = getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(channel)
+            manager.createNotificationChannel(debtChannel)
         }
     }
 
     companion object {
         const val GOALS_CHANNEL_ID = "flowta_goals_channel"
+        const val DEBT_REMINDERS_CHANNEL_ID = "debt_reminders"
     }
 }

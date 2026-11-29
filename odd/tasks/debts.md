@@ -49,9 +49,10 @@ Artboards (row "Deudas"): ProfileDebts (entry), DebtsList, DebtNew, DebtDetail, 
 - [x] T2 Payments: `AddDebtPaymentUseCase` in one DB transaction (payment row, expense
   movement "Deudas", account balance, debt balance, paid-off state); `paid_off_at` is the
   single source of truth for paid-off; account reset keeps payments (link cleared).
-- [ ] T3 Reminders: next-trigger calculation, WorkManager worker + scheduler,
+- [x] T3 Reminders: next-trigger calculation, WorkManager worker + scheduler,
   notification channel, cancel on paid-off / delete. Validate one-time reminder date
-  (not in the past).
+  (not in the past). POST_NOTIFICATIONS runtime request -> T4 (worker skips posting
+  without it but still reschedules); notification carries extra `debt_id` for T4 deep link.
 - [ ] T4 UI: Profile "Mis Deudas" section, navigation, list, new debt, detail, payment sheet.
 - [ ] T5 Release 1.3.0: version bump, README "Novedades en 1.3.0", emulator smoke test.
 
@@ -75,6 +76,7 @@ emulator smoke test on `Pixel_6`.
 |------|-------|--------|--------|--------|
 | T1 | delegated (writer trigger: 2+ non-trivial files) | ca51c6c | testDebugUnitTest 347 green; assembleDebug OK; verifyStagingFlowTaDatabaseMigration OK (up-to-date from completed run); debug/release verify reported OK by writer | high risk → granted → 4-lens approved, acknowledged (lineage review-334f1a1feab8d07c); 10 advisory findings, follow-ups folded into T2/T3 |
 | T2 | delegated (writer trigger: 2+ non-trivial files) | 4ee1594 | RED observed (20 failing); testDebugUnitTest 367 green; assembleDebug OK; no schema change | medium, review_due=false (under_budget, 472 lines since ca51c6c) — pending in slice; parent spot check: Debt+AccountReset tests green |
+| T3 | delegated (writer trigger: 2+ non-trivial files) | _pending_ | RED observed (46 failing of 98 in debts tests); testDebugUnitTest 421 green; assembleDebug OK; no schema change | pending |
 
 ## Next step
-T3 reminders. Reviewed boundary: ca51c6c.
+T4 UI. Reviewed boundary: ca51c6c.

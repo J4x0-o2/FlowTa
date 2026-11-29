@@ -10,8 +10,18 @@ interface DebtRepository {
     fun observeById(id: String): Flow<Debt?>
     fun observePayments(debtId: String): Flow<List<DebtPayment>>
 
-    /** The new debt starts with balance == [totalAmount]. */
-    suspend fun create(name: String, creditor: String, totalAmount: Double, deadline: Long?, reminder: DebtReminder?): Result<Unit>
+    /** One-shot read of a debt, or null when it does not exist. */
+    suspend fun findById(id: String): Debt?
+
+    /** The new debt starts with balance == [totalAmount]; the created debt is returned. */
+    suspend fun create(name: String, creditor: String, totalAmount: Double, deadline: Long?, reminder: DebtReminder?): Result<Debt>
+
+    /**
+     * Sets or clears (null) the reminder of an open debt and returns the updated debt. Fails with
+     * [com.j4x.flowta.feature.debts.domain.model.DebtPaymentError.DebtNotFound] or
+     * [com.j4x.flowta.feature.debts.domain.model.DebtPaymentError.DebtAlreadyPaidOff].
+     */
+    suspend fun updateReminder(debtId: String, reminder: DebtReminder?): Result<Debt>
 
     /**
      * Registers a payment atomically: an EXPENSE movement ("Deudas") on [accountId], the account

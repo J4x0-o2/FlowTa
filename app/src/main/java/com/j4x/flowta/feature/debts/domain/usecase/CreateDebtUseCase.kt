@@ -2,9 +2,15 @@ package com.j4x.flowta.feature.debts.domain.usecase
 
 import com.j4x.flowta.feature.debts.domain.model.DebtReminder
 import com.j4x.flowta.feature.debts.domain.repository.DebtRepository
+import com.j4x.flowta.feature.debts.domain.reminder.DebtReminderScheduler
+import java.time.Clock
 import javax.inject.Inject
 
-class CreateDebtUseCase @Inject constructor(private val repository: DebtRepository) {
+class CreateDebtUseCase @Inject constructor(
+    private val repository: DebtRepository,
+    private val scheduler: DebtReminderScheduler,
+    private val clock: Clock
+) {
 
     suspend operator fun invoke(
         name: String,
@@ -20,15 +26,9 @@ class CreateDebtUseCase @Inject constructor(private val repository: DebtReposito
         if (!totalAmount.isFinite() || totalAmount <= 0.0) {
             return Result.failure(IllegalArgumentException("Total must be greater than zero"))
         }
-        if (reminder != null && !reminder.isValid()) {
-            return Result.failure(IllegalArgumentException("Invalid reminder"))
+        reminder?.validationError(clock)?.let { return Result.failure(it) }
+        return repository.create(cleanName, cleanCreditor, totalAmount, deadline, reminder).map { debt ->
+            if (debt.reminder != null) scheduler.schedule(debt)
         }
-        return repository.create(cleanName, cleanCreditor, totalAmount, deadline, reminder)
-    }
-
-    private fun DebtReminder.isValid(): Boolean = minuteOfDay in 0..1439 && when (this) {
-        is DebtReminder.Once -> true
-        is DebtReminder.Weekly -> dayOfWeek in 1..7
-        is DebtReminder.Monthly -> dayOfMonth in 1..31
     }
 }

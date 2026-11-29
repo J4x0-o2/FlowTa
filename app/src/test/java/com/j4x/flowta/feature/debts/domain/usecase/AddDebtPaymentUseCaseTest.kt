@@ -19,7 +19,8 @@ class AddDebtPaymentUseCaseTest {
     @Before
     fun setUp() {
         coEvery { repository.addPayment(any(), any(), any(), any()) } returns Result.success(Unit)
-        addPayment = AddDebtPaymentUseCase(repository)
+        coEvery { repository.findById(any()) } returns null
+        addPayment = AddDebtPaymentUseCase(repository, mockk(relaxed = true))
     }
 
     @Test
