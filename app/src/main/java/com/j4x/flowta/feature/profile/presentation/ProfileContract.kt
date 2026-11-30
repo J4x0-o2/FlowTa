@@ -6,6 +6,8 @@ import com.j4x.flowta.feature.transfers.domain.model.InternalTransfer
 data class ProfileState(
     val isLoading: Boolean = false,
     val totalCapital: Double = 0.0,
+    /** Part of [totalCapital] that comes from goals; 0 when the setting excludes them. */
+    val goalsInCapital: Double = 0.0,
     val accounts: List<Account> = emptyList(),
     val transfers: List<InternalTransfer> = emptyList()
 )

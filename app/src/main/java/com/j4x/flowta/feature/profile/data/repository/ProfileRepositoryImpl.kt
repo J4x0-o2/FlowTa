@@ -13,6 +13,5 @@ class ProfileRepositoryImpl @Inject constructor(
     private val transferRepository: TransferRepository
 ) : ProfileRepository {
     override fun getAccounts(): Flow<List<Account>> = accountRepository.getAll()
-    override fun getTotalCapital(): Flow<Double> = accountRepository.getTotalBalance()
     override fun getTransfers(): Flow<List<InternalTransfer>> = transferRepository.getAll()
 }
