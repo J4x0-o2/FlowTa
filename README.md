@@ -14,6 +14,17 @@ repositorio en [Obtainium](https://github.com/ImranR98/Obtainium) para recibir a
 Desde la 1.1.0 la app se firma con el mismo certificado que MiCuadre (necesario para la integración).
 Si tienes instalada una versión firmada con otro certificado, Android no deja actualizarla encima.
 
+## Novedades en 1.4.0
+
+- **Metas de ahorro.** Cada meta es su propia alcancía, aparte de tus cuentas: nombre, cuánto quieres ahorrar y fecha límite opcional. Desde *Perfil › Mis Metas* ves el total ahorrado y entras a cada meta, con su anillo de avance y sus movimientos.
+- **Aportar y retirar.** Aportar saca el dinero de la cuenta que elijas (Nequi, Efectivo…) y lo guarda en la meta; retirar lo devuelve a la cuenta que elijas. No se puede aportar más de lo que tiene la cuenta ni retirar más de lo que tiene la meta. Al eliminar una meta con dinero eliges a qué cuenta vuelve.
+- **Cuánto guardar al mes.** Si la meta tiene fecha límite, FlowTa te dice cuánto ahorrar cada mes para llegar a tiempo.
+- **En el inicio.** Cada aporte o retiro aparece como una burbuja verde azulada en el centro, con la ruta (*Nequi → Meta: Viaje*).
+- **Capital Total con o sin metas.** Nuevo interruptor en Ajustes, *Incluir metas en el Capital Total* (encendido por defecto). Si lo apagas, el Capital Total del perfil y el balance del inicio muestran solo lo de tus cuentas; dentro de *Mis Metas* los montos se ven siempre. Las cuentas de ahorros siguen igual, como ahorro general.
+- El botón *Guardar deuda* ya no queda pegado a la barra de navegación por gestos.
+
+Actualiza encima de la 1.3.x sin perder datos: no hay cambio de esquema.
+
 ## Novedades en 1.3.1
 
 - El botón *Abonar* del detalle de una deuda ya no queda pegado a la barra de navegación por gestos.
@@ -50,6 +61,7 @@ Actualiza encima de la 1.1.0 sin perder datos: el esquema de la base no cambia y
 - **Registro en burbujas.** Ingresos, gastos y transferencias entre cuentas desde una sola hoja con tres pestañas. Cada movimiento tiene categoría, nota opcional y, en los ingresos, una fuente.
 - **Burbujas agrupadas.** Dos o más movimientos seguidos del mismo tipo se juntan en una sola burbuja con la cantidad (×N), el total, las categorías y el rango de fechas. Al tocarla se despliega y muestra cada movimiento.
 - **Cuentas y metas de ahorro.** Efectivo, cuenta bancaria, billetera digital, ahorros u otra. Las cuentas de ahorros pueden tener una meta con barra de progreso. El saldo se actualiza con cada movimiento.
+- **Metas de ahorro.** Alcancías con un objetivo, aparte de tus cuentas: aportas desde cualquier cuenta, retiras a la que quieras y ves cuánto te falta y cuánto guardar al mes para llegar a la fecha límite.
 - **Métricas por día, semana, mes y año.** Períodos de calendario con flechas para ir hacia atrás:
   - *Día:* el neto del día.
   - *Semana:* neto con la variación frente a la semana anterior, ingresos y gastos, barras por día (al tocar un día se ve su ingreso y su gasto), gastos por categoría, promedio diario, día más caro y porcentaje de ahorro.
@@ -123,7 +135,7 @@ app/src/main/java/com/j4x/flowta/
     ├── settings/        # tema, moneda, borrado de datos
     ├── integration/     # ingresos de apps hermanas (MiCuadre): provider, conexión, apps conectadas
     ├── debts/           # deudas, abonos y recordatorios de pago (WorkManager)
-    └── goals/           # metas de ahorro (dominio y datos; interfaz pendiente)
+    └── goals/           # metas de ahorro: alcancías con aportes y retiros desde las cuentas
 ```
 
 - Los casos de uso exponen un único método público (`operator fun invoke`).
@@ -141,10 +153,13 @@ Requisitos: Android Studio reciente (incluye el JDK 17 que usa el proyecto) y un
 ```bash
 ./gradlew assembleDebug          # genera app/build/outputs/apk/debug/app-debug.apk
 ./gradlew testDebugUnitTest      # pruebas unitarias
+./gradlew connectedDebugAndroidTest  # pruebas instrumentadas (emulador o dispositivo conectado)
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
 En Windows usa `gradlew.bat` o ejecuta los comandos desde Git Bash. También puedes abrir la carpeta en Android Studio y ejecutar la configuración `app`.
+
+**Pruebas instrumentadas.** Viven en `app/src/androidTest` y recorren la app real a través de `MainActivity` (Compose UI Test + Hilt). Usan una base en memoria (`TestDatabaseModule`) y una carpeta de preferencias temporal (`HiltTestRunner`), así que no leen ni escriben tus datos. Ojo: `connectedDebugAndroidTest` **desinstala la app al terminar**, lo que borra los datos del dispositivo. Si los quieres conservar, respáldalos antes con `adb exec-out run-as com.j4x.flowta cat databases/flowta.db > flowta.db` (usa `exec-out`, no `shell`, o el archivo se corrompe) y restáuralos después.
 
 **Cambios de esquema.** El esquema está versionado (versión 3, snapshots `app/src/main/sqldelight/databases/1.db` a `3.db`, migraciones en `app/src/main/sqldelight/migrations/`) y las migraciones se verifican con `./gradlew verifySqlDelightMigration`. Antes de tocar un `.sq`, sigue el procedimiento de la sección *Migraciones* de [`CLAUDE.md`](CLAUDE.md).
 
@@ -158,9 +173,4 @@ Toda la información (cuentas, movimientos, categorías y preferencias) se guard
 
 ## Estado y próximos pasos
 
-La app es funcional y está cubierta por pruebas unitarias: registro de movimientos, cuentas, deudas con abonos y recordatorios, métricas, historial, reinicio y borrado de datos. La integración con MiCuadre está completa desde FlowTa 1.1.0 y MiCuadre 1.4.0, probada de punta a punta en emulador.
-
-Pendiente:
-
-- **Metas de ahorro:** el modelo de datos y los repositorios existen, pero la pantalla `GoalsScreen` es todavía un marcador de posición.
-- **Pruebas instrumentadas:** no hay `androidTestImplementation` configurado.
+La app es funcional y está cubierta por pruebas unitarias: registro de movimientos, cuentas, metas de ahorro, deudas con abonos y recordatorios, métricas, historial, reinicio y borrado de datos. Las pruebas instrumentadas cubren de punta a punta crear una cuenta y registrar un gasto, y crear una meta, aportar, retirar y apagar las metas del Capital Total. La integración con MiCuadre está completa desde FlowTa 1.1.0 y MiCuadre 1.4.0, probada de punta a punta en emulador.
