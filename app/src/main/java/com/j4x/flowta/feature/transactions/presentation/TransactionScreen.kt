@@ -245,5 +245,13 @@ private fun FeedBubble(
             modifier  = modifier,
             onClick   = {}
         )
+        is FeedItem.GoalMove -> TransactionBubble(
+            amount    = item.amount,
+            flowType  = "GOAL",
+            typeName  = item.categoryLabel,
+            createdAt = item.createdAt,
+            modifier  = modifier,
+            onClick   = {}
+        )
     }
 }

@@ -1,5 +1,6 @@
 package com.j4x.flowta.feature.transactions.presentation
 
+import com.j4x.flowta.feature.goals.domain.model.GoalMovement
 import com.j4x.flowta.feature.transactions.domain.model.Transaction
 import com.j4x.flowta.feature.transfers.domain.model.InternalTransfer
 
@@ -15,6 +16,12 @@ sealed interface FeedItem {
     data class Xfer(val transfer: InternalTransfer) : FeedItem {
         override val id        = "xfer_${transfer.id}"
         override val createdAt = transfer.createdAt
+    }
+
+    /** Money saved into a goal (positive amount) or withdrawn from it (negative). */
+    data class GoalMove(val movement: GoalMovement) : FeedItem {
+        override val id        = "goal_${movement.id}"
+        override val createdAt = movement.createdAt
     }
 }
 

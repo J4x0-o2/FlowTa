@@ -33,3 +33,7 @@ val DarkSurface2   = Color(0xFF2A2A2A)
 val LightBackground = Color(0xFFF5F5F5)
 val LightSurface    = Color(0xFFFFFFFF)
 val LightSurface2   = Color(0xFFF0F0F0)
+
+// Goal deposits/withdrawals (teal), centered like transfers.
+val GoalBubbleLight = Color(0xFFE0F2F1); val GoalBubbleTextLight = Color(0xFF00695C); val GoalBubbleDateLight = Color(0xFF2E6B63)
+val GoalBubbleDark  = Color(0xFF12302D); val GoalBubbleTextDark  = Color(0xFF80CBC4); val GoalBubbleDateDark  = Color(0xFF8FC2BC)
