@@ -7,13 +7,27 @@ CREATE TABLE IF NOT EXISTS goal_contribution (
     created_at      INTEGER NOT NULL
 );
 
+-- amount is signed: positive = money saved into the goal from the account,
+-- negative = money withdrawn from the goal back to the account.
 selectByGoal:
-SELECT gc.id, gc.amount, gc.note, gc.created_at,
-       a.name AS from_account_name
+SELECT gc.id, gc.goal_id, g.name AS goal_name, gc.from_account_id, a.name AS account_name,
+       gc.amount, gc.note, gc.created_at
 FROM goal_contribution gc
+JOIN goal g ON gc.goal_id = g.id
 JOIN account a ON gc.from_account_id = a.id
 WHERE gc.goal_id = ?
 ORDER BY gc.created_at DESC;
+
+selectAllWithNames:
+SELECT gc.id, gc.goal_id, g.name AS goal_name, gc.from_account_id, a.name AS account_name,
+       gc.amount, gc.note, gc.created_at
+FROM goal_contribution gc
+JOIN goal g ON gc.goal_id = g.id
+JOIN account a ON gc.from_account_id = a.id
+ORDER BY gc.created_at DESC;
+
+deleteByGoal:
+DELETE FROM goal_contribution WHERE goal_id = ?;
 
 insert:
 INSERT INTO goal_contribution(id, goal_id, from_account_id, amount, note, created_at)

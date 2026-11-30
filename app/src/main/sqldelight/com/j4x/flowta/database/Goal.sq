@@ -22,6 +22,12 @@ insert:
 INSERT INTO goal(id, name, target_amount, current_amount, mode, periodicity, deadline, created_at)
 VALUES(?, ?, ?, ?, ?, ?, ?, ?);
 
+update:
+UPDATE goal SET name = ?, target_amount = ?, deadline = ? WHERE id = ?;
+
+totalSaved:
+SELECT COALESCE(SUM(current_amount), 0.0) FROM goal;
+
 updateCurrentAmount:
 UPDATE goal SET current_amount = current_amount + ? WHERE id = ?;
 
