@@ -52,6 +52,13 @@ sealed interface FeedEntry {
     }
 }
 
+/**
+ * What a streak must share to collapse. Same as [flowType], except that goal withdrawals and deposits
+ * never mix: a group shows one total, and adding money taken out to money put in would be wrong.
+ */
+internal val FeedItem.streakKind: String
+    get() = if (this is FeedItem.GoalMove && movement.isWithdrawal) "GOAL_OUT" else flowType
+
 /** Collapses runs of 2+ consecutive same-flow movements, preserving feed order. */
 fun groupFeed(items: List<FeedItem>): List<FeedEntry> {
     val entries = ArrayList<FeedEntry>()
@@ -67,7 +74,7 @@ fun groupFeed(items: List<FeedItem>): List<FeedEntry> {
     }
 
     for (item in items) {
-        if (run.isNotEmpty() && run[0].flowType != item.flowType) flush()
+        if (run.isNotEmpty() && run[0].streakKind != item.streakKind) flush()
         run += item
     }
     flush()

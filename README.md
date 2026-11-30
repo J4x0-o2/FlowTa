@@ -14,6 +14,10 @@ repositorio en [Obtainium](https://github.com/ImranR98/Obtainium) para recibir a
 Desde la 1.1.0 la app se firma con el mismo certificado que MiCuadre (necesario para la integración).
 Si tienes instalada una versión firmada con otro certificado, Android no deja actualizarla encima.
 
+## Novedades en 1.4.1
+
+- En el inicio, los aportes y los retiros de metas ya no se juntan en la misma burbuja agrupada. Antes, un retiro seguido de aportes sumaba su monto al total del grupo como si fuera un aporte.
+
 ## Novedades en 1.4.0
 
 - **Metas de ahorro.** Cada meta es su propia alcancía, aparte de tus cuentas: nombre, cuánto quieres ahorrar y fecha límite opcional. Desde *Perfil › Mis Metas* ves el total ahorrado y entras a cada meta, con su anillo de avance y sus movimientos.
