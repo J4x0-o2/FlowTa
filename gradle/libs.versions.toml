@@ -18,6 +18,9 @@ coroutines            = "1.8.1"
 turbine               = "1.1.0"
 junit                 = "4.13.2"
 mockk                 = "1.13.11"
+androidxTestRunner    = "1.6.2"
+androidxTestExtJunit  = "1.2.1"
+espresso              = "3.7.0"
 
 [libraries]
 androidx-core-ktx              = { group = "androidx.core",              name = "core-ktx",                   version.ref = "coreKtx" }
@@ -48,6 +51,11 @@ coroutines-android             = { group = "org.jetbrains.kotlinx",      name = 
 coroutines-test                = { group = "org.jetbrains.kotlinx",      name = "kotlinx-coroutines-test",    version.ref = "coroutines" }
 junit                          = { group = "junit",                      name = "junit",                      version.ref = "junit" }
 mockk                          = { group = "io.mockk",                   name = "mockk",                      version.ref = "mockk" }
+androidx-test-runner           = { group = "androidx.test",              name = "runner",                     version.ref = "androidxTestRunner" }
+androidx-test-ext-junit        = { group = "androidx.test.ext",          name = "junit",                      version.ref = "androidxTestExtJunit" }
+androidx-test-espresso-core    = { group = "androidx.test.espresso",     name = "espresso-core",              version.ref = "espresso" }
+compose-ui-test-junit4         = { group = "androidx.compose.ui",        name = "ui-test-junit4" }
+hilt-android-testing           = { group = "com.google.dagger",          name = "hilt-android-testing",       version.ref = "hilt" }
 turbine                        = { group = "app.cash.turbine",           name = "turbine",                    version.ref = "turbine" }
 
 [plugins]
