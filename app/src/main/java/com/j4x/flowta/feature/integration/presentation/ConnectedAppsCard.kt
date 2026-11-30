@@ -1,5 +1,6 @@
 package com.j4x.flowta.feature.integration.presentation
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -30,7 +33,7 @@ fun ConnectedAppsCard(
     onDisconnect: (sourceApp: String) -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceVariant
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -47,7 +50,7 @@ private fun ConnectedAppRow(app: ConnectedApp, onDisconnect: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Row(
@@ -56,9 +59,17 @@ private fun ConnectedAppRow(app: ConnectedApp, onDisconnect: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(app.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            TextButton(onClick = onDisconnect) {
-                Text(stringResource(R.string.connected_apps_disconnect), color = flowColors.expenseText)
-            }
+            // Plain clickable text instead of TextButton: its built-in content padding and min height
+            // pushed the label away from the card's right edge and stretched the title row.
+            Text(
+                text = stringResource(R.string.connected_apps_disconnect),
+                style = MaterialTheme.typography.labelLarge,
+                color = flowColors.expenseText,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(role = Role.Button, onClick = onDisconnect)
+                    .padding(vertical = 4.dp)
+            )
         }
         DetailLine(prefix = "", name = app.typeName, deleted = stringResource(R.string.connected_apps_type_deleted))
         DetailLine(
