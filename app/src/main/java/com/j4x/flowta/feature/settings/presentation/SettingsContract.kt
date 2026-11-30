@@ -20,6 +20,7 @@ data class SettingsState(
 sealed interface SettingsIntent {
     data class SetTheme(val theme: String) : SettingsIntent
     data class SetCurrency(val code: String) : SettingsIntent
+    data class SetIncludeGoalsInCapital(val include: Boolean) : SettingsIntent
     data object OpenResetAll : SettingsIntent
     data object DismissResetAll : SettingsIntent
     data class ResetConfirmationChanged(val text: String) : SettingsIntent
