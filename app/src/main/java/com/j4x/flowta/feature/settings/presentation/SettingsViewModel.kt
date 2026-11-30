@@ -37,6 +37,8 @@ class SettingsViewModel @Inject constructor(
         when (intent) {
             is SettingsIntent.SetTheme    -> viewModelScope.launch { repository.setTheme(intent.theme) }
             is SettingsIntent.SetCurrency -> viewModelScope.launch { repository.setCurrency(intent.code) }
+            is SettingsIntent.SetIncludeGoalsInCapital ->
+                viewModelScope.launch { repository.setIncludeGoalsInCapital(intent.include) }
             SettingsIntent.OpenResetAll ->
                 _state.update { it.copy(showResetAll = true, resetConfirmation = "", resetError = null) }
             SettingsIntent.DismissResetAll -> dismissResetAll()

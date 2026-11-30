@@ -17,6 +17,9 @@ import androidx.compose.material.icons.filled.AttachMoney
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.DeleteForever
+import androidx.compose.material.icons.filled.Savings
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
@@ -189,6 +192,51 @@ fun SettingsBottomSheet(
                             )
                         }
                     }
+                }
+            }
+
+            Spacer(Modifier.height(20.dp))
+
+            Text(
+                "METAS",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .toggleable(
+                            value = prefs.includeGoalsInCapital,
+                            role = Role.Switch,
+                            onValueChange = { viewModel.onIntent(SettingsIntent.SetIncludeGoalsInCapital(it)) }
+                        )
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.Default.Savings,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Incluir metas en el Capital Total", style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            "Si lo apagas, el Capital Total y el balance del inicio muestran solo lo de tus cuentas. " +
+                                "Lo ahorrado en metas se sigue viendo en Mis Metas.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    // The whole row toggles; the switch only mirrors the state.
+                    Switch(checked = prefs.includeGoalsInCapital, onCheckedChange = null)
                 }
             }
 

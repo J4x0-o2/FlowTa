@@ -3,6 +3,7 @@ package com.j4x.flowta.feature.settings.data.repository
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -23,13 +24,15 @@ class SettingsRepositoryImpl @Inject constructor(
     private val themeKey    = stringPreferencesKey("theme")
     private val currencyKey = stringPreferencesKey("currency")
     private val languageKey = stringPreferencesKey("language")
+    private val includeGoalsKey = booleanPreferencesKey("include_goals_in_capital")
 
     override fun getPreferences(): Flow<UserPreferences> =
         context.dataStore.data.map { prefs ->
             UserPreferences(
                 theme        = AppTheme.valueOf(prefs[themeKey] ?: AppTheme.SYSTEM.name),
                 currencyCode = prefs[currencyKey] ?: "COP",
-                language     = prefs[languageKey] ?: "es"
+                language     = prefs[languageKey] ?: "es",
+                includeGoalsInCapital = prefs[includeGoalsKey] ?: true
             )
         }
 
@@ -39,6 +42,10 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setCurrency(code: String) {
         context.dataStore.edit { it[currencyKey] = code }
+    }
+
+    override suspend fun setIncludeGoalsInCapital(include: Boolean) {
+        context.dataStore.edit { it[includeGoalsKey] = include }
     }
 
     override suspend fun clear() {
