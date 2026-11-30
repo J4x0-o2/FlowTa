@@ -3,6 +3,7 @@ package com.j4x.flowta.feature.transactions.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.j4x.flowta.feature.accounts.domain.usecase.GetTotalCapitalUseCase
+import com.j4x.flowta.feature.goals.domain.usecase.ObserveAllGoalMovementsUseCase
 import com.j4x.flowta.feature.transactions.domain.usecase.GetAllTransactionsUseCase
 import com.j4x.flowta.feature.transfers.domain.usecase.GetAllTransfersUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,7 +22,8 @@ import javax.inject.Inject
 class TransactionViewModel @Inject constructor(
     private val getAllTransactions: GetAllTransactionsUseCase,
     private val getAllTransfers: GetAllTransfersUseCase,
-    private val getTotalCapital: GetTotalCapitalUseCase
+    private val getTotalCapital: GetTotalCapitalUseCase,
+    private val observeGoalMovements: ObserveAllGoalMovementsUseCase
 ) : ViewModel() {
 
     private val _state  = MutableStateFlow(TransactionState())
@@ -31,11 +33,12 @@ class TransactionViewModel @Inject constructor(
     val effects = _effects.receiveAsFlow()
 
     init {
-        combine(getAllTransactions(), getAllTransfers()) { transactions, transfers ->
+        combine(getAllTransactions(), getAllTransfers(), observeGoalMovements()) { transactions, transfers, goalMoves ->
             // Orden descendente (más reciente primero). Con reverseLayout = true en la lista,
             // la transacción más nueva queda anclada abajo y el historial cascadea hacia arriba,
             // como un chat.
-            (transactions.map { FeedItem.Tx(it) } + transfers.map { FeedItem.Xfer(it) })
+            (transactions.map { FeedItem.Tx(it) } + transfers.map { FeedItem.Xfer(it) } +
+                goalMoves.map { FeedItem.GoalMove(it) })
                 .sortedByDescending { it.createdAt }
         }
             .onEach { feed -> _state.update { it.copy(isLoading = false, feed = feed) } }

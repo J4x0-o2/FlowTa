@@ -5,12 +5,14 @@ val FeedItem.flowType: String
     get() = when (this) {
         is FeedItem.Tx   -> transaction.flowType
         is FeedItem.Xfer -> "TRANSFER"
+        is FeedItem.GoalMove -> "GOAL"
     }
 
 val FeedItem.amount: Double
     get() = when (this) {
         is FeedItem.Tx   -> transaction.amount
         is FeedItem.Xfer -> transfer.amount
+        is FeedItem.GoalMove -> kotlin.math.abs(movement.amount)
     }
 
 /** Category name for movements, "from -> to" route for transfers (same label the bubble shows). */
@@ -18,6 +20,9 @@ val FeedItem.categoryLabel: String
     get() = when (this) {
         is FeedItem.Tx   -> transaction.typeName
         is FeedItem.Xfer -> "${transfer.fromAccountName} → ${transfer.toAccountName}"
+        is FeedItem.GoalMove ->
+            if (movement.isWithdrawal) "Meta: ${movement.goalName} → ${movement.accountName}"
+            else "${movement.accountName} → Meta: ${movement.goalName}"
     }
 
 /** One row of the main feed: a lone movement or a collapsed streak of the same flow type. */

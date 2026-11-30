@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CallMade
 import androidx.compose.material.icons.automirrored.filled.CallReceived
 import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -58,7 +59,9 @@ fun GroupedBubble(
     val currencyCode   = LocalCurrencyCode.current
 
     val isIncome   = flowType == "INCOME"
-    val isTransfer = flowType == "TRANSFER"
+    val isGoal     = flowType == "GOAL"
+    // Goal movements are money moving between own pockets: centered and unsigned, like transfers.
+    val isTransfer = flowType == "TRANSFER" || isGoal
 
     val colors = bubbleColors(flowType, LocalDarkTheme.current)
     val arrangement = when {
@@ -72,6 +75,7 @@ fun GroupedBubble(
         else       -> RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 4.dp, bottomEnd = 16.dp)
     }
     val icon = when {
+        isGoal     -> Icons.Default.Savings
         isTransfer -> Icons.Default.SwapHoriz
         isIncome   -> Icons.AutoMirrored.Filled.CallReceived
         else       -> Icons.AutoMirrored.Filled.CallMade
