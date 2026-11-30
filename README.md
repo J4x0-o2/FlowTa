@@ -14,6 +14,11 @@ repositorio en [Obtainium](https://github.com/ImranR98/Obtainium) para recibir a
 Desde la 1.1.0 la app se firma con el mismo certificado que MiCuadre (necesario para la integración).
 Si tienes instalada una versión firmada con otro certificado, Android no deja actualizarla encima.
 
+## Novedades en 1.3.1
+
+- El botón *Abonar* del detalle de una deuda ya no queda pegado a la barra de navegación por gestos.
+- La tarjeta de *Apps conectadas* en Perfil queda alineada: *Desconectar* se ajusta al borde derecho y los márgenes coinciden con la tarjeta de deudas.
+
 ## Novedades en 1.3.0
 
 - **Deudas.** Registra lo que debes, cada deuda por separado: nombre, a quién le debes, monto total y fecha límite opcional. Desde *Perfil › Mis Deudas* ves el total que debes y entras a la lista, con su barra de avance y el próximo pago.

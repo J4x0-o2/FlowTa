@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -149,7 +150,7 @@ fun DebtDetailScreen(navController: NavController, viewModel: DebtDetailViewMode
         },
         bottomBar = {
             if (detail != null) {
-                Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Box(modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp)) {
                     if (detail.debt.isPaidOff) {
                         Surface(shape = RoundedCornerShape(50), color = flowColors.incomeText.copy(alpha = 0.14f), modifier = Modifier.fillMaxWidth()) {
                             Row(
