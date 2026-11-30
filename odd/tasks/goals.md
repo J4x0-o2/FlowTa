@@ -65,3 +65,9 @@ https://claude.ai/artifact/AryAEEc6vtroWWFsPMfefW (ProfileGoals, GoalsList, Goal
   `HiltTestRunner` (filesDir redirected). Espresso 3.7.0 needed on API 37. Engram mirror pending (Engram resolves the
   home folder, not this repo).
 - L6 (2026-11-30): all tasks done. Branch chain feat/goals-01-data → 02-capital → 03-androidtest → 04-feed → 05-screens → 06-release (one linear history on top of fix/ui-insets-connected-apps). Push/PR pending user decision.
+- L7 (2026-11-30): independent verifier (whole feature, base main): S1-S5, S7 pass; S6/S8/S9 not verifiable read-only
+  (covered by emulator checks and connected run). Reported B1 "resetting an account that received a goal withdrawal
+  raises the goal" — judged NOT a defect: account reset erases that account's history (balance → new starting
+  balance), so undoing its goal movements both ways is the symmetric, money-conserving behavior, already pinned by
+  `GoalRepositoryTest.accountReset_undoesThatAccountsMovementsOnGoal`. Advisories kept as follow-ups: contributions
+  can exceed the target (allowed), double compare without epsilon (same as transfers).
