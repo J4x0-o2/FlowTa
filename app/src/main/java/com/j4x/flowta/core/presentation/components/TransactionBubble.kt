@@ -135,6 +135,14 @@ fun TransactionBubble(
                         fontWeight = FontWeight.Bold
                     )
                 }
+                // A lone goal bubble names its route ("Nequi → Meta: Viaje"); without it the teal bubble is anonymous.
+                if (isGoal && typeName.isNotBlank()) {
+                    Text(
+                        text  = typeName,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = amountColor
+                    )
+                }
                 if (createdAt > 0L) {
                     Text(
                         text  = createdAt.toTransactionDate(),

@@ -78,6 +78,8 @@ import com.j4x.flowta.feature.debts.presentation.ConsumeNavMessage
 import com.j4x.flowta.feature.debts.presentation.DebtsSummaryCard
 import com.j4x.flowta.feature.debts.presentation.DebtsViewModel
 import com.j4x.flowta.feature.debts.presentation.rememberMoney
+import com.j4x.flowta.feature.goals.presentation.GoalsSummaryCard
+import com.j4x.flowta.feature.goals.presentation.GoalsViewModel
 
 private enum class ActiveSheet { SETTINGS, NEW_ACCOUNT, INCOME_TYPES, EXPENSE_TYPES, TRANSFER_TYPES }
 
@@ -89,11 +91,15 @@ fun ProfileScreen(navController: NavController) {
 
     val connectedAppsViewModel: ConnectedAppsViewModel = hiltViewModel()
     val debtsViewModel: DebtsViewModel = hiltViewModel()
+    val goalsViewModel: GoalsViewModel = hiltViewModel()
+    val profileViewModel: ProfileViewModel = hiltViewModel()
 
     val accountState by accountViewModel.state.collectAsStateWithLifecycle()
     val typesState by typesViewModel.state.collectAsStateWithLifecycle()
     val connectedApps by connectedAppsViewModel.state.collectAsStateWithLifecycle()
     val debtsState by debtsViewModel.state.collectAsStateWithLifecycle()
+    val goalsState by goalsViewModel.state.collectAsStateWithLifecycle()
+    val profileState by profileViewModel.state.collectAsStateWithLifecycle()
     val money = rememberMoney()
 
     var activeSheet by remember { mutableStateOf<ActiveSheet?>(null) }
@@ -148,7 +154,8 @@ fun ProfileScreen(navController: NavController) {
             // Capital Total
             item {
                 CapitalTotalSection(
-                    total = accountState.totalCapital,
+                    total = profileState.totalCapital,
+                    goalsAmount = profileState.goalsInCapital,
                     accountCount = accountState.accounts.size
                 )
             }
@@ -194,6 +201,49 @@ fun ProfileScreen(navController: NavController) {
                     AccountCard(
                         account = account,
                         onClick = { accountViewModel.onIntent(AccountIntent.NavigateToDetail(account.id)) }
+                    )
+                }
+            }
+
+            // Mis Metas
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Mis Metas", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Surface(
+                        onClick = { navController.navigate(Screen.NewGoal.route) },
+                        shape = RoundedCornerShape(20.dp),
+                        color = Indigo500
+                    ) {
+                        Text(
+                            "+ Nueva",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color.White,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+                        )
+                    }
+                }
+            }
+            item {
+                if (goalsState.goals.isEmpty()) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            "No tienes metas registradas",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+                        )
+                    }
+                } else {
+                    GoalsSummaryCard(
+                        state = goalsState,
+                        money = money,
+                        onOpen = { navController.navigate(Screen.Goals.route) }
                     )
                 }
             }
@@ -493,7 +543,7 @@ private fun CategorySection(
 }
 
 @Composable
-private fun CapitalTotalSection(total: Double, accountCount: Int) {
+private fun CapitalTotalSection(total: Double, goalsAmount: Double, accountCount: Int) {
     val symbol = LocalCurrencySymbol.current
     val code   = LocalCurrencyCode.current
     Column(
@@ -523,7 +573,8 @@ private fun CapitalTotalSection(total: Double, accountCount: Int) {
             }
         )
         Text(
-            "$accountCount cuenta${if (accountCount != 1) "s" else ""}",
+            "$accountCount cuenta${if (accountCount != 1) "s" else ""}" +
+                if (goalsAmount > 0) " · incluye ${goalsAmount.formatCapital(symbol, code)} en metas" else "",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
         )

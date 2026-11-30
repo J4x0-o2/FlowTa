@@ -6,6 +6,5 @@ import kotlinx.coroutines.flow.Flow
 
 interface ProfileRepository {
     fun getAccounts(): Flow<List<Account>>
-    fun getTotalCapital(): Flow<Double>
     fun getTransfers(): Flow<List<InternalTransfer>>
 }

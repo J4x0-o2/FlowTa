@@ -2,6 +2,7 @@ package com.j4x.flowta.feature.profile.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.j4x.flowta.feature.accounts.domain.usecase.GetTotalCapitalUseCase
 import com.j4x.flowta.feature.profile.domain.repository.ProfileRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -16,7 +17,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
-    private val repository: ProfileRepository
+    private val repository: ProfileRepository,
+    getTotalCapital: GetTotalCapitalUseCase
 ) : ViewModel() {
 
     private val _state   = MutableStateFlow(ProfileState())
@@ -28,10 +30,14 @@ class ProfileViewModel @Inject constructor(
     init {
         combine(
             repository.getAccounts(),
-            repository.getTotalCapital(),
+            getTotalCapital(),
             repository.getTransfers()
         ) { accounts, capital, transfers ->
-            _state.update { it.copy(accounts = accounts, totalCapital = capital, transfers = transfers) }
+            // Capital beyond the accounts' own balances is what goals add (only when the setting is on).
+            val goals = (capital - accounts.sumOf { it.balance }).let { if (it < 0.005) 0.0 else it }
+            _state.update {
+                it.copy(accounts = accounts, totalCapital = capital, goalsInCapital = goals, transfers = transfers)
+            }
         }.launchIn(viewModelScope)
     }
 

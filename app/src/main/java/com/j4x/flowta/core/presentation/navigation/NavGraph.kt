@@ -18,6 +18,7 @@ import com.j4x.flowta.feature.debts.presentation.DebtDetailScreen
 import com.j4x.flowta.feature.debts.presentation.DebtsScreen
 import com.j4x.flowta.feature.debts.presentation.NewDebtScreen
 import com.j4x.flowta.feature.goals.presentation.GoalDetailScreen
+import com.j4x.flowta.feature.goals.presentation.GoalFormScreen
 import com.j4x.flowta.feature.goals.presentation.GoalsScreen
 import com.j4x.flowta.feature.history.presentation.HistoryMonthScreen
 import com.j4x.flowta.feature.history.presentation.HistoryScreen
@@ -66,6 +67,15 @@ fun NavGraph(pendingDebtId: String? = null, onPendingDebtHandled: () -> Unit = {
         composable(Screen.Goals.route) {
             GoalsScreen(navController = navController)
         }
+        composable(Screen.NewGoal.route) {
+            GoalFormScreen(navController = navController)
+        }
+        composable(
+            route = Screen.EditGoal().route,
+            arguments = listOf(navArgument("goalId") { type = NavType.StringType })
+        ) {
+            GoalFormScreen(navController = navController)
+        }
         composable(Screen.Debts.route) {
             DebtsScreen(navController = navController)
         }
@@ -102,9 +112,8 @@ fun NavGraph(pendingDebtId: String? = null, onPendingDebtHandled: () -> Unit = {
         composable(
             route = Screen.GoalDetail().route,
             arguments = listOf(navArgument("goalId") { type = NavType.StringType })
-        ) { backStackEntry ->
-            val goalId = backStackEntry.arguments?.getString("goalId") ?: return@composable
-            GoalDetailScreen(goalId = goalId, navController = navController)
+        ) {
+            GoalDetailScreen(navController = navController)
         }
     }
 
