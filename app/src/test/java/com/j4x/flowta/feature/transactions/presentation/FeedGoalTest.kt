@@ -50,14 +50,35 @@ class FeedGoalTest {
     }
 
     @Test
-    fun consecutiveGoalMovementsGroupTogether() {
+    fun consecutiveGoalDepositsGroupTogether() {
         val entries = groupFeed(listOf(
-            FeedItem.GoalMove(move("m2", -100.0, "Efectivo", 2)),
+            FeedItem.GoalMove(move("m2", 200.0, "Efectivo", 2)),
             FeedItem.GoalMove(move("m1", 300.0, "Nequi", 1))
         ))
         val group = entries.single() as FeedEntry.Group
         assertEquals("GOAL", group.flowType)
-        assertEquals(400.0, group.total, 0.0)
+        assertEquals(500.0, group.total, 0.0)
+    }
+
+    @Test
+    fun withdrawalBreaksADepositStreak_soTotalsNeverMixDirections() {
+        val entries = groupFeed(listOf(
+            FeedItem.GoalMove(move("m3", -100.0, "Efectivo", 3)),
+            FeedItem.GoalMove(move("m2", 200.0, "Nequi", 2)),
+            FeedItem.GoalMove(move("m1", 300.0, "Nequi", 1))
+        ))
+        assertEquals(2, entries.size)
+        assertEquals(100.0, ((entries[0] as FeedEntry.Single).item).amount, 0.0)
+        assertEquals(500.0, (entries[1] as FeedEntry.Group).total, 0.0)
+    }
+
+    @Test
+    fun consecutiveGoalWithdrawalsGroupTogether() {
+        val entries = groupFeed(listOf(
+            FeedItem.GoalMove(move("m2", -50.0, "Efectivo", 2)),
+            FeedItem.GoalMove(move("m1", -70.0, "Nequi", 1))
+        ))
+        assertEquals(120.0, (entries.single() as FeedEntry.Group).total, 0.0)
     }
 
     @Test
