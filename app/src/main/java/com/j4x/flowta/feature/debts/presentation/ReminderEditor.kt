@@ -35,7 +35,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import com.j4x.flowta.core.presentation.theme.Indigo500
 import java.time.Instant
 import java.time.ZoneId
 
@@ -97,14 +96,14 @@ fun ReminderEditor(form: ReminderForm, onChange: (ReminderForm) -> Unit, modifie
                 Surface(
                     onClick = { onChange(form.copy(kind = kind)) },
                     shape = RoundedCornerShape(50),
-                    color = if (selected) Indigo500 else Color.Transparent,
+                    color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
                     modifier = Modifier.weight(1f).height(40.dp)
                 ) {
                     Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
                         Text(
                             label,
                             style = MaterialTheme.typography.labelLarge,
-                            color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+                            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -118,14 +117,14 @@ fun ReminderEditor(form: ReminderForm, onChange: (ReminderForm) -> Unit, modifie
                     Surface(
                         onClick = { onChange(form.copy(dayOfWeek = day)) },
                         shape = RoundedCornerShape(12.dp),
-                        color = if (selected) Indigo500 else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
                         modifier = Modifier.weight(1f).height(40.dp)
                     ) {
                         Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
                             Text(
                                 shortDayName(day).replaceFirstChar { it.uppercase() },
                                 style = MaterialTheme.typography.labelMedium,
-                                color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface
+                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
@@ -158,7 +157,7 @@ fun ReminderEditor(form: ReminderForm, onChange: (ReminderForm) -> Unit, modifie
         if (form.kind != ReminderKind.MONTHLY) TimeField(form, { dialog = ReminderDialog.TIME }, Modifier.fillMaxWidth())
 
         form.summary(zone, now)?.let { summary ->
-            Surface(shape = RoundedCornerShape(12.dp), color = Indigo500.copy(alpha = 0.14f)) {
+            Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)) {
                 Text(
                     reminderConfirmation(summary),
                     style = MaterialTheme.typography.bodySmall,

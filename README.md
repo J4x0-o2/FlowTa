@@ -7,12 +7,20 @@
 ## Cómo instalar
 
 FlowTa se distribuye desde las [releases de GitHub](https://github.com/J4x0-o2/FlowTa/releases/latest)
-(versión actual **1.3.0**). Requiere Android 10 o superior. Descarga `FlowTa-<versión>.apk`, ábrelo y
+(versión actual **1.5.0**). Requiere Android 10 o superior. Descarga `FlowTa-<versión>.apk`, ábrelo y
 permite la instalación desde esa fuente cuando Android lo pida; también puedes agregar la URL del
 repositorio en [Obtainium](https://github.com/ImranR98/Obtainium) para recibir avisos de versiones nuevas.
 
 Desde la 1.1.0 la app se firma con el mismo certificado que MiCuadre (necesario para la integración).
 Si tienes instalada una versión firmada con otro certificado, Android no deja actualizarla encima.
+
+## Novedades en 1.5.0
+
+- **Modo oscuro nuevo.** El tema oscuro usa la paleta nocturna de MiCuadre: fondo negro verdoso, superficies y bordes suaves y acentos menta en pestañas, botones, interruptores y barras de progreso. Las transferencias siguen en lavanda para no confundirse con los ingresos. El tema claro no cambia.
+- **Ícono nuevo.** Una F de trazo redondeado cuyo brazo central termina en una moneda menta con el signo $. En Android 13 o superior también se adapta a los colores del tema.
+- **Pantalla de inicio animada.** En Android 12 o superior, al abrir la app la F se dibuja y, cuando termina, aparece la moneda. Sigue el tema claro u oscuro del sistema.
+
+Actualiza encima de la 1.4.x sin perder datos: no hay cambio de esquema.
 
 ## Novedades en 1.4.1
 
@@ -79,22 +87,6 @@ Actualiza encima de la 1.1.0 sin perder datos: el esquema de la base no cambia y
 - **Ajustes.** Tema claro u oscuro y moneda COP, USD o EUR.
 - **Integración con MiCuadre.** MiCuadre puede registrar en FlowTa, como ingreso, cada carrera terminada. Al conectarla eliges el tipo de ingreso y una cuenta para las carreras en efectivo y otra para las de transferencia. Las apps conectadas se ven y se desconectan desde Perfil.
 - **Sin conexión.** La app no declara permiso de internet; no hay cuentas de usuario ni servidores.
-
-## Capturas
-
-![Pantalla principal en tema claro y oscuro](docs/images/home.png)
-
-![Historial anual y detalle de un mes](docs/images/history.png)
-
-<table>
-  <tr>
-    <td align="center"><img src="docs/images/metrics.png" width="260" alt="Métricas"><br><sub>Métricas del mes</sub></td>
-    <td align="center"><img src="docs/images/profile.png" width="260" alt="Perfil"><br><sub>Capital total, cuentas y meta de ahorro</sub></td>
-    <td align="center"><img src="docs/images/reset.png" width="260" alt="Reiniciar cuenta"><br><sub>Reiniciar una cuenta</sub></td>
-  </tr>
-</table>
-
-Los datos de las capturas son de demostración.
 
 ## Stack técnico
 

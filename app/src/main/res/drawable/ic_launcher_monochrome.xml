@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Monochrome layer for themed icons: same geometry as ic_launcher_foreground in one color. The $ is
+  a real even-odd hole and the coin edge is left out, so nothing relies on a second color.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="-3">
+        <path
+            android:pathData="M45,76 V42 A10,10 0 0 1 55,32 H66"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="6"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M45,54 H58"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="6"
+            android:strokeLineCap="round" />
+        <group
+            android:name="coin"
+            android:pivotX="65.2"
+            android:pivotY="54.5">
+            <!-- Coin face with the $ cut out (even-odd hole), drawn at 1/0.12 scale around 54,54. -->
+            <group
+                android:translateX="58.72"
+                android:translateY="47.52"
+                android:scaleX="0.12"
+                android:scaleY="0.12">
+                <path
+                    android:fillColor="#FFFFFFFF"
+                    android:fillType="evenOdd"
+                    android:pathData="M10.67,54 a43.33,43.33 0 1 0 86.66,0 a43.33,43.33 0 1 0 -86.66,0 Z M67.856,35 A16,16 0 1 0 54,59 A6,6 0 1 1 48.804,68 A5,5 0 0 0 40.144,73 A16,16 0 1 0 54,49 A6,6 0 1 1 59.196,40 A5,5 0 0 0 67.856,35 Z M50,20 H58 V27 H50 Z M50,81 H58 V88 H50 Z" />
+            </group>
+        </group>
+    </group>
+</vector>
