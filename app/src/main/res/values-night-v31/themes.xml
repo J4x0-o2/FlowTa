@@ -1,0 +1,9 @@
+<resources>
+    <!-- Android 12+: native splash with the animated F + coin (see splash_icon_animated). -->
+    <style name="Theme.FlowTa" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/splash_bg</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon_animated</item>
+        <item name="android:windowSplashScreenAnimationDuration">650</item>
+    </style>
+</resources>
