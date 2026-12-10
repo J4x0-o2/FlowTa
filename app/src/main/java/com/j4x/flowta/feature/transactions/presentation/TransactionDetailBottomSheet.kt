@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import com.j4x.flowta.core.domain.model.CurrencyCode
 import com.j4x.flowta.core.presentation.LocalCurrencyCode
 import com.j4x.flowta.core.presentation.LocalCurrencySymbol
-import com.j4x.flowta.core.presentation.theme.Indigo500
 import com.j4x.flowta.core.presentation.theme.flowColors
 import com.j4x.flowta.feature.transactions.domain.model.Transaction
 import com.j4x.flowta.core.presentation.format.Formatters

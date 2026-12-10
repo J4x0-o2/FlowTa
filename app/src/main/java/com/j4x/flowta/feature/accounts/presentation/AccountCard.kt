@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import com.j4x.flowta.core.domain.model.CurrencyCode
 import com.j4x.flowta.core.presentation.LocalCurrencyCode
 import com.j4x.flowta.core.presentation.LocalCurrencySymbol
-import com.j4x.flowta.core.presentation.theme.Indigo500
 import com.j4x.flowta.feature.accounts.domain.model.Account
 import com.j4x.flowta.feature.accounts.domain.model.AccountType
 import com.j4x.flowta.core.presentation.format.Formatters
@@ -59,13 +58,13 @@ fun AccountCard(
                     modifier = Modifier
                         .size(40.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(Indigo500.copy(alpha = 0.2f)),
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         Icons.Default.AccountBalanceWallet,
                         contentDescription = null,
-                        tint = Indigo500,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -115,8 +114,8 @@ fun AccountCard(
                 LinearProgressIndicator(
                     progress = { progress },
                     modifier = Modifier.fillMaxWidth(),
-                    color = Indigo500,
-                    trackColor = Indigo500.copy(alpha = 0.15f)
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
                 )
                 Spacer(Modifier.height(4.dp))
                 Row {

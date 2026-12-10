@@ -53,7 +53,6 @@ import com.j4x.flowta.core.domain.model.CurrencyCode
 import com.j4x.flowta.core.presentation.LocalCurrencyCode
 import com.j4x.flowta.core.presentation.LocalCurrencySymbol
 import com.j4x.flowta.core.presentation.navigation.Screen
-import com.j4x.flowta.core.presentation.theme.Indigo500
 import com.j4x.flowta.core.presentation.theme.flowColors
 import com.j4x.flowta.feature.accounts.presentation.AccountCard
 import com.j4x.flowta.feature.accounts.presentation.AccountEffect
@@ -171,12 +170,12 @@ fun ProfileScreen(navController: NavController) {
                     Surface(
                         onClick = { activeSheet = ActiveSheet.NEW_ACCOUNT },
                         shape = RoundedCornerShape(20.dp),
-                        color = Indigo500
+                        color = MaterialTheme.colorScheme.primary
                     ) {
                         Text(
                             "+ Nueva",
                             style = MaterialTheme.typography.labelMedium,
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
                         )
                     }
@@ -216,12 +215,12 @@ fun ProfileScreen(navController: NavController) {
                     Surface(
                         onClick = { navController.navigate(Screen.NewGoal.route) },
                         shape = RoundedCornerShape(20.dp),
-                        color = Indigo500
+                        color = MaterialTheme.colorScheme.primary
                     ) {
                         Text(
                             "+ Nueva",
                             style = MaterialTheme.typography.labelMedium,
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
                         )
                     }
@@ -259,12 +258,12 @@ fun ProfileScreen(navController: NavController) {
                     Surface(
                         onClick = { navController.navigate(Screen.NewDebt.route) },
                         shape = RoundedCornerShape(20.dp),
-                        color = Indigo500
+                        color = MaterialTheme.colorScheme.primary
                     ) {
                         Text(
                             "+ Nueva",
                             style = MaterialTheme.typography.labelMedium,
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
                         )
                     }
@@ -451,7 +450,7 @@ fun ProfileScreen(navController: NavController) {
             title     = "Tipos de Transferencia",
             category  = "TRANSFER",
             types     = typesState.transferTypes,
-            chipColor = Indigo500,
+            chipColor = flowColors.transferText,
             onDismiss = { activeSheet = null },
             onAdd     = { name, cat -> typesViewModel.onIntent(TypesIntent.AddType(name, cat)) },
             onDelete  = { typesViewModel.onIntent(TypesIntent.DeleteType(it)) }
@@ -496,7 +495,7 @@ private fun CategoriesCard(
             CategorySection(
                 title     = "Tipos de Transferencia",
                 types     = transferTypes,
-                chipColor = Indigo500,
+                chipColor = flowColors.transferText,
                 onAdd     = onAddTransfer,
                 onDelete  = onDelete
             )
@@ -554,7 +553,7 @@ private fun CapitalTotalSection(total: Double, goalsAmount: Double, accountCount
         Icon(
             Icons.Default.AccountBalanceWallet,
             contentDescription = null,
-            tint = Indigo500,
+            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(40.dp)
         )
         Text(

@@ -24,10 +24,23 @@ val IncomeBubbleDark    = Color(0xFF16301F); val IncomeBubbleTextDark    = Color
 val ExpenseBubbleDark   = Color(0xFF3A1A18); val ExpenseBubbleTextDark   = Color(0xFFFF9A8F); val ExpenseBubbleDateDark   = Color(0xFFE8A9A2)
 val TransferBubbleDark  = Color(0xFF1E2240); val TransferBubbleTextDark  = Color(0xFFAAB4F5); val TransferBubbleDateDark  = Color(0xFFA3ACE0)
 
-// Surfaces — dark
-val DarkBackground = Color(0xFF121212)
-val DarkSurface    = Color(0xFF1E1E1E)
-val DarkSurface2   = Color(0xFF2A2A2A)
+// Surfaces — dark (MiCuadre night palette: green-tinted near-black)
+val DarkBackground = Color(0xFF0B0F0E)
+val DarkSurface    = Color(0xFF151B19)
+val DarkSurface2   = Color(0xFF1D2522)
+val DarkOutline        = Color(0xFF2A3430)
+val DarkOutlineVariant = Color(0xFF222B28)
+val DarkOnSurface        = Color(0xFFF2F5F3)
+val DarkOnSurfaceVariant = Color(0xFF9AA8A2)
+
+// Accents — dark (MiCuadre): mint primary, gold tertiary
+val Mint500          = Color(0xFF3DDC97)
+val OnMint           = Color(0xFF04140D)
+val MintContainer    = Color(0xFF12291F)
+val OnMintContainer  = Color(0xFF7BEBB8)
+val Gold200          = Color(0xFFE8C27A)
+val GoldContainer    = Color(0xFF2E2614)
+val OnGoldContainer  = Color(0xFFF0D29A)
 
 // Surfaces — light
 val LightBackground = Color(0xFFF5F5F5)

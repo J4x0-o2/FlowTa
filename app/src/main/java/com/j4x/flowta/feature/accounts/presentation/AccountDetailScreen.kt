@@ -50,7 +50,6 @@ import com.j4x.flowta.core.presentation.components.TransactionBubble
 import com.j4x.flowta.core.domain.model.CurrencyCode
 import com.j4x.flowta.core.presentation.LocalCurrencyCode
 import com.j4x.flowta.core.presentation.LocalCurrencySymbol
-import com.j4x.flowta.core.presentation.theme.Indigo500
 import com.j4x.flowta.core.presentation.theme.flowColors
 import com.j4x.flowta.feature.accounts.domain.model.AccountType
 import com.j4x.flowta.feature.transactions.presentation.TransactionDetailBottomSheet
@@ -272,8 +271,8 @@ private fun SavingsProgressCard(
             LinearProgressIndicator(
                 progress   = { progress },
                 modifier   = Modifier.fillMaxWidth(),
-                color      = Indigo500,
-                trackColor = Indigo500.copy(alpha = 0.15f)
+                color      = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
             )
             Spacer(Modifier.height(0.dp))
             Row(

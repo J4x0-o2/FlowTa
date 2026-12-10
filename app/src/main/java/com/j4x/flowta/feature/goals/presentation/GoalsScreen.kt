@@ -36,7 +36,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.j4x.flowta.core.presentation.navigation.Screen
-import com.j4x.flowta.core.presentation.theme.Indigo500
 import com.j4x.flowta.core.presentation.theme.flowColors
 import com.j4x.flowta.feature.debts.presentation.ConsumeNavMessage
 import com.j4x.flowta.feature.debts.presentation.rememberMoney
@@ -66,7 +65,7 @@ fun GoalsScreen(navController: NavController, viewModel: GoalsViewModel = hiltVi
                 },
                 actions = {
                     IconButton(onClick = { navController.navigate(Screen.NewGoal.route) }) {
-                        Icon(Icons.Default.Add, contentDescription = "Nueva meta", tint = Indigo500)
+                        Icon(Icons.Default.Add, contentDescription = "Nueva meta", tint = MaterialTheme.colorScheme.primary)
                     }
                 }
             )

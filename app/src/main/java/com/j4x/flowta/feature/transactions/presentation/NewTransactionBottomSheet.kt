@@ -49,7 +49,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.j4x.flowta.core.presentation.LocalCurrencyCode
 import com.j4x.flowta.core.presentation.components.AmountInput
-import com.j4x.flowta.core.presentation.theme.Indigo500
 import com.j4x.flowta.core.presentation.theme.flowColors
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -129,7 +128,7 @@ fun NewTransactionBottomSheet(
                 onClick = { onIntent(AddTransactionIntent.Submit) },
                 enabled = state.canSubmit && !state.isSubmitting,
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = Indigo500)
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
                 Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
@@ -303,9 +302,9 @@ private fun TabButton(
     val color = when (tab) {
         TransactionTab.INCOME -> fc.incomeSolid
         TransactionTab.EXPENSE -> fc.expenseSolid
-        TransactionTab.TRANSFER -> Indigo500
+        TransactionTab.TRANSFER -> fc.transferSolid
     }
-    val onColor = if (tab == TransactionTab.TRANSFER) Color.White else fc.onSolid
+    val onColor = if (tab == TransactionTab.TRANSFER) fc.onTransferSolid else fc.onSolid
     val icon = when (tab) {
         TransactionTab.INCOME -> Icons.AutoMirrored.Filled.CallReceived
         TransactionTab.EXPENSE -> Icons.AutoMirrored.Filled.CallMade

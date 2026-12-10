@@ -42,7 +42,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.j4x.flowta.core.presentation.LocalCurrencyCode
 import com.j4x.flowta.core.presentation.LocalCurrencySymbol
-import com.j4x.flowta.core.presentation.theme.Indigo500
 import com.j4x.flowta.core.presentation.theme.MetricsColors
 import com.j4x.flowta.core.presentation.theme.flowColors
 import com.j4x.flowta.feature.history.presentation.formatExpense
@@ -238,7 +237,7 @@ private fun DayColumn(
             .fillMaxHeight()
             .padding(horizontal = 2.dp)
             .clip(RoundedCornerShape(8.dp))
-            .background(if (isSelected) Indigo500.copy(alpha = 0.15f) else Color.Transparent)
+            .background(if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else Color.Transparent)
             .semantics(mergeDescendants = true) {
                 contentDescription = description
                 selected = isSelected

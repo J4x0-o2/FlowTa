@@ -46,7 +46,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.j4x.flowta.core.presentation.LocalCurrencyCode
 import com.j4x.flowta.core.presentation.LocalCurrencySymbol
-import com.j4x.flowta.core.presentation.theme.Indigo500
 import com.j4x.flowta.core.presentation.theme.MetricsColors
 import com.j4x.flowta.core.presentation.theme.flowColors
 import com.j4x.flowta.feature.metrics.domain.model.CategoryExpense
@@ -134,12 +133,12 @@ private fun PeriodTabs(
                     onClick = { onSelect(type) },
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(50),
-                    color = if (isActive) Indigo500 else Color.Transparent
+                    color = if (isActive) MaterialTheme.colorScheme.primary else Color.Transparent
                 ) {
                     Text(
                         text = type.tabLabel(),
                         style = MaterialTheme.typography.labelLarge,
-                        color = if (isActive) Color.White
+                        color = if (isActive) MaterialTheme.colorScheme.onPrimary
                                 else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(vertical = 8.dp)

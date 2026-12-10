@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import com.j4x.flowta.core.presentation.LocalCurrencyCode
 import com.j4x.flowta.core.presentation.components.AmountInput
 import com.j4x.flowta.core.presentation.format.parseAmount
-import com.j4x.flowta.core.presentation.theme.Indigo500
 import com.j4x.flowta.core.presentation.theme.flowColors
 import com.j4x.flowta.feature.accounts.domain.model.Account
 import com.j4x.flowta.feature.debts.domain.model.DebtDetail
@@ -111,8 +110,8 @@ fun DebtPaymentSheet(
                     Surface(
                         onClick = { accountId = account.id },
                         shape = RoundedCornerShape(14.dp),
-                        color = if (selected) Indigo500.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) Indigo500 else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+                        color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 8.dp),
@@ -173,8 +172,8 @@ private fun AmountChip(label: String, selected: Boolean, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(10.dp),
-        color = if (selected) Indigo500.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, if (selected) Indigo500 else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
+        color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
     ) {
         Text(label, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp))
     }
