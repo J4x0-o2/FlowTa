@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Splash screen (night): the MiCuadre night ground, same as the launcher icon. -->
+    <!-- Splash screen (night): the MiCuadre night ground; flat glyph + mint snap accent. -->
     <color name="splash_bg">#FF0B0F0E</color>
     <color name="splash_glyph">#FFF2F5F3</color>
-    <color name="splash_coin">#FF3DDC97</color>
-    <color name="splash_coin_edge">#FF1E9E6A</color>
+    <color name="splash_accent">#FF3DDC97</color>
 </resources>

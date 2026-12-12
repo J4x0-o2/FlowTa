@@ -1,43 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  FlowTa mark: a rounded F whose middle arm ends in a mint coin with a $ cut into it. Drawn on the
-  108 grid inside the 66dp safe zone; the group shifts it left 3 so the whole glyph is centered.
+  FlowTa mark: a flat coin, white on the black ground, same family as the MiCuadre and Eve icons.
+  Separations are real gaps (even-odd holes), so the same geometry is the monochrome layer.
+  108 grid, scaled to 70% (42 wide) like MiCuadre, so it breathes inside the launcher mask.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group android:translateX="-3">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.7"
+        android:scaleY="0.7">
+        <!-- Disc, ring gap, inner disc with the $ cut out: one even-odd path, no strokes. -->
         <path
-            android:pathData="M45,76 V42 A10,10 0 0 1 55,32 H66"
-            android:strokeColor="#FFF2F5F3"
-            android:strokeWidth="6"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M45,54 H58"
-            android:strokeColor="#FFF2F5F3"
-            android:strokeWidth="6"
-            android:strokeLineCap="round" />
-        <group
-            android:name="coin"
-            android:pivotX="65.2"
-            android:pivotY="54.5">
-            <path
-                android:fillColor="#FF1E9E6A"
-                android:fillType="evenOdd"
-                android:pathData="M60,55.1a5.2,5.2 0,1 0,10.4 0a5.2,5.2 0,1 0,-10.4 0z M60,54a5.2,5.2 0,1 0,10.4 0a5.2,5.2 0,1 0,-10.4 0z" />
-            <!-- Coin face with the $ cut out (even-odd hole), drawn at 1/0.12 scale around 54,54. -->
-            <group
-                android:translateX="58.72"
-                android:translateY="47.52"
-                android:scaleX="0.12"
-                android:scaleY="0.12">
-                <path
-                    android:fillColor="#FF3DDC97"
-                    android:fillType="evenOdd"
-                    android:pathData="M10.67,54 a43.33,43.33 0 1 0 86.66,0 a43.33,43.33 0 1 0 -86.66,0 Z M67.856,35 A16,16 0 1 0 54,59 A6,6 0 1 1 48.804,68 A5,5 0 0 0 40.144,73 A16,16 0 1 0 54,49 A6,6 0 1 1 59.196,40 A5,5 0 0 0 67.856,35 Z M50,20 H58 V27 H50 Z M50,81 H58 V88 H50 Z" />
-            </group>
-        </group>
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M24,54 a30,30 0 1 0 60,0 a30,30 0 1 0 -60,0 Z M28.5,54 a25.5,25.5 0 1 0 51,0 a25.5,25.5 0 1 0 -51,0 Z M31.5,54 a22.5,22.5 0 1 0 45,0 a22.5,22.5 0 1 0 -45,0 Z M60.10,45.64 A7.04,7.04 0 1 0 54.00,56.20 A2.64,2.64 0 1 1 51.71,60.16 A2.20,2.20 0 0 0 47.90,62.36 A7.04,7.04 0 1 0 54.00,51.80 A2.64,2.64 0 1 1 56.29,47.84 A2.20,2.20 0 0 0 60.10,45.64 Z M52.24,39.04 L55.76,39.04 L55.76,42.12 L52.24,42.12 Z M52.24,65.88 L55.76,65.88 L55.76,68.96 L52.24,68.96 Z" />
     </group>
 </vector>
