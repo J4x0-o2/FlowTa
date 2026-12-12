@@ -93,10 +93,18 @@ class MainActivity : ComponentActivity() {
             val remainingMs = if (start != null && duration != null) {
                 Duration.between(Instant.now(), start.plus(duration)).toMillis().coerceAtLeast(0)
             } else 0L
-            view.postDelayed({ view.remove() }, remainingMs)
+            // Taking over the exit drops the system fade, so fade out here instead of cutting.
+            view.animate()
+                .alpha(0f)
+                .setStartDelay(remainingMs)
+                .setDuration(SPLASH_FADE_MS)
+                .withEndAction { view.remove() }
+                .start()
         }
     }
 }
+
+private const val SPLASH_FADE_MS = 200L
 
 // Same scrims androidx.activity uses by default for three-button navigation.
 private val LightNavScrim = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
