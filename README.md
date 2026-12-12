@@ -7,12 +7,19 @@
 ## Cómo instalar
 
 FlowTa se distribuye desde las [releases de GitHub](https://github.com/J4x0-o2/FlowTa/releases/latest)
-(versión actual **1.5.0**). Requiere Android 10 o superior. Descarga `FlowTa-<versión>.apk`, ábrelo y
+(versión actual **1.6.0**). Requiere Android 10 o superior. Descarga `FlowTa-<versión>.apk`, ábrelo y
 permite la instalación desde esa fuente cuando Android lo pida; también puedes agregar la URL del
 repositorio en [Obtainium](https://github.com/ImranR98/Obtainium) para recibir avisos de versiones nuevas.
 
 Desde la 1.1.0 la app se firma con el mismo certificado que MiCuadre (necesario para la integración).
 Si tienes instalada una versión firmada con otro certificado, Android no deja actualizarla encima.
+
+## Novedades en 1.6.0
+
+- **Ícono nuevo.** Una moneda blanca y plana con el signo $ sobre fondo negro, en el mismo estilo que MiCuadre. En Android 13 o superior también se adapta a los colores del tema.
+- **Pantalla de inicio nueva.** En Android 12 o superior, al abrir la app la moneda cae girando dentro de una billetera, la solapa se cierra y el broche verde destella. Sigue el tema claro u oscuro del sistema.
+
+Actualiza encima de la 1.5.x sin perder datos: no hay cambio de esquema.
 
 ## Novedades en 1.5.0
 
