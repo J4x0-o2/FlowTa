@@ -1,101 +1,194 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Splash icon: the launcher F draws itself (stem 0-300 ms, middle arm 220-380 ms) and only once the F
-  is complete does the coin pop in (400-650 ms, slight overshoot). Same 108 grid as the launcher
-  icon. Colors come from @color/splash_* so light and night splashes each get readable contrast.
+  Splash icon (1000 ms): the open wallet pops in (0-240 ms), the coin falls spinning (140-480 ms),
+  sinks behind the front pocket (480-640 ms), the flap swings shut from its hinge (640-820 ms) and
+  the green snap flashes (800-1000 ms). Flat, single color + the accent snap, like the launcher icon.
+  Separations are ground-colored gaps (@color/splash_bg), never a second shade. Drawn on the 108 grid
+  and scaled to 0.94 so every frame stays inside the splash's 72-wide visible circle.
 -->
 <animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt">
     <aapt:attr name="android:drawable">
-        <vector xmlns:android="http://schemas.android.com/apk/res/android"
+        <vector
             android:width="108dp"
             android:height="108dp"
             android:viewportWidth="108"
             android:viewportHeight="108">
-            <group android:translateX="-3">
-                <path android:name="stem"
-                    android:pathData="M45,76 V42 A10,10 0 0 1 55,32 H66"
-                    android:strokeColor="@color/splash_glyph"
-                    android:strokeWidth="6"
-                    android:strokeLineCap="round"
-                    android:trimPathEnd="0" />
-                <path android:name="arm"
-                    android:pathData="M45,54 H58"
-                    android:strokeColor="@color/splash_glyph"
-                    android:strokeWidth="6"
-                    android:strokeLineCap="round"
-                    android:trimPathEnd="0" />
+            <group
+                android:pivotX="54"
+                android:pivotY="54"
+                android:scaleX="0.94"
+                android:scaleY="0.94">
                 <group
-                    android:name="coin"
-                    android:pivotX="65.2"
-                    android:pivotY="54.5"
+                    android:name="wallet"
+                    android:pivotX="54"
+                    android:pivotY="84"
                     android:scaleX="0"
                     android:scaleY="0">
-                    <!-- Coin edge: only the crescent below the face, so the $ hole shows the ground. -->
+                    <!-- Back panel: the coin passes in front of it. -->
                     <path
-                        android:fillColor="@color/splash_coin_edge"
-                        android:fillType="evenOdd"
-                        android:pathData="M60,55.1a5.2,5.2 0,1 0,10.4 0a5.2,5.2 0,1 0,-10.4 0z M60,54a5.2,5.2 0,1 0,10.4 0a5.2,5.2 0,1 0,-10.4 0z" />
-                    <!-- Coin face with the $ cut out (even-odd hole), drawn at 1/0.12 scale around 54,54. -->
+                        android:fillColor="@color/splash_glyph"
+                        android:pathData="M37,48 H71 Q78,48 78,55 V77 Q78,84 71,84 H37 Q30,84 30,77 V55 Q30,48 37,48 Z" />
+                    <group android:name="coinSink">
+                        <group
+                            android:name="coinFall"
+                            android:translateY="-80">
+                            <group
+                                android:name="coinSpin"
+                                android:pivotX="54"
+                                android:pivotY="36">
+                                <group
+                                    android:scaleX="0.36"
+                                    android:scaleY="0.36"
+                                    android:translateX="34.56"
+                                    android:translateY="16.56">
+                                    <!-- Ground-colored halo: the gap between coin and back panel. -->
+                                    <path
+                                        android:fillColor="@color/splash_bg"
+                                        android:pathData="M18,54 a36,36 0 1 0 72,0 a36,36 0 1 0 -72,0 Z" />
+                                    <!-- Same coin as the launcher icon. -->
+                                    <path
+                                        android:fillColor="@color/splash_glyph"
+                                        android:fillType="evenOdd"
+                                        android:pathData="M24,54 a30,30 0 1 0 60,0 a30,30 0 1 0 -60,0 Z M28.5,54 a25.5,25.5 0 1 0 51,0 a25.5,25.5 0 1 0 -51,0 Z M31.5,54 a22.5,22.5 0 1 0 45,0 a22.5,22.5 0 1 0 -45,0 Z M60.10,45.64 A7.04,7.04 0 1 0 54.00,56.20 A2.64,2.64 0 1 1 51.71,60.16 A2.20,2.20 0 0 0 47.90,62.36 A7.04,7.04 0 1 0 54.00,51.80 A2.64,2.64 0 1 1 56.29,47.84 A2.20,2.20 0 0 0 60.10,45.64 Z M52.24,39.04 L55.76,39.04 L55.76,42.12 L52.24,42.12 Z M52.24,65.88 L55.76,65.88 L55.76,68.96 L52.24,68.96 Z" />
+                                </group>
+                            </group>
+                        </group>
+                    </group>
+                    <!-- Wallet mouth (gap) and front pocket: the coin sinks behind the pocket. -->
+                    <path
+                        android:fillColor="@color/splash_bg"
+                        android:pathData="M30,54.5 H78 V57.1 H30 Z" />
+                    <path
+                        android:fillColor="@color/splash_glyph"
+                        android:pathData="M30,57.1 H78 V77 Q78,84 71,84 H37 Q30,84 30,77 Z" />
+                    <!-- Flap, hinged at y=48, starts folded away (scaleY 0) and swings shut. -->
                     <group
-                        android:translateX="58.72"
-                        android:translateY="47.52"
-                        android:scaleX="0.12"
-                        android:scaleY="0.12">
+                        android:name="flap"
+                        android:pivotX="54"
+                        android:pivotY="48"
+                        android:scaleY="0">
                         <path
-                            android:fillColor="@color/splash_coin"
-                            android:fillType="evenOdd"
-                            android:pathData="M10.67,54 a43.33,43.33 0 1 0 86.66,0 a43.33,43.33 0 1 0 -86.66,0 Z M67.856,35 A16,16 0 1 0 54,59 A6,6 0 1 1 48.804,68 A5,5 0 0 0 40.144,73 A16,16 0 1 0 54,49 A6,6 0 1 1 59.196,40 A5,5 0 0 0 67.856,35 Z M50,20 H58 V27 H50 Z M50,81 H58 V88 H50 Z" />
+                            android:fillColor="@color/splash_glyph"
+                            android:pathData="M37,48 H71 Q78,48 78,55 V58 Q78,63.5 72.5,65 L57.5,69.3 Q54,70.3 50.5,69.3 L35.5,65 Q30,63.5 30,58 V55 Q30,48 37,48 Z"
+                            android:strokeColor="@color/splash_bg"
+                            android:strokeWidth="3" />
+                        <path
+                            android:fillColor="@color/splash_bg"
+                            android:pathData="M49.6,64 a4.4,4.4 0 1 0 8.8,0 a4.4,4.4 0 1 0 -8.8,0 Z" />
+                        <group
+                            android:name="snap"
+                            android:pivotX="54"
+                            android:pivotY="64">
+                            <path
+                                android:fillColor="@color/splash_accent"
+                                android:pathData="M51.2,64 a2.8,2.8 0 1 0 5.6,0 a2.8,2.8 0 1 0 -5.6,0 Z" />
+                        </group>
                     </group>
                 </group>
             </group>
         </vector>
     </aapt:attr>
-    <target android:name="stem">
+
+    <target android:name="wallet">
         <aapt:attr name="android:animation">
             <objectAnimator
-                android:duration="300"
-                android:interpolator="@android:interpolator/fast_out_slow_in"
-                android:propertyName="trimPathEnd"
-                android:valueFrom="0"
-                android:valueTo="1"
+                android:duration="240"
+                android:interpolator="@android:interpolator/overshoot">
+                <propertyValuesHolder
+                    android:propertyName="scaleX"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+                <propertyValuesHolder
+                    android:propertyName="scaleY"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+
+    <target android:name="coinFall">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="340"
+                android:interpolator="@android:interpolator/accelerate_decelerate"
+                android:propertyName="translateY"
+                android:startOffset="140"
+                android:valueFrom="-80"
+                android:valueTo="0"
                 android:valueType="floatType" />
         </aapt:attr>
     </target>
-    <target android:name="arm">
+
+    <!-- Two full turns while falling: the coin narrows to its edge and back, twice. -->
+    <target android:name="coinSpin">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="340"
+                android:interpolator="@android:interpolator/linear"
+                android:startOffset="140">
+                <propertyValuesHolder
+                    android:propertyName="scaleX"
+                    android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="1" />
+                    <keyframe android:fraction="0.25" android:value="0.08" />
+                    <keyframe android:fraction="0.5" android:value="1" />
+                    <keyframe android:fraction="0.75" android:value="0.08" />
+                    <keyframe android:fraction="1" android:value="1" />
+                </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+
+    <target android:name="coinSink">
         <aapt:attr name="android:animation">
             <objectAnimator
                 android:duration="160"
-                android:interpolator="@android:interpolator/fast_out_slow_in"
-                android:propertyName="trimPathEnd"
-                android:startOffset="220"
+                android:interpolator="@android:interpolator/accelerate_quad"
+                android:propertyName="translateY"
+                android:startOffset="480"
                 android:valueFrom="0"
-                android:valueTo="1"
+                android:valueTo="36"
                 android:valueType="floatType" />
         </aapt:attr>
     </target>
-    <target android:name="coin">
+
+    <target android:name="flap">
         <aapt:attr name="android:animation">
             <objectAnimator
-                android:duration="250"
-                android:interpolator="@android:interpolator/overshoot"
-                android:propertyName="scaleX"
-                android:startOffset="400"
-                android:valueFrom="0"
-                android:valueTo="1"
-                android:valueType="floatType" />
-        </aapt:attr>
-    </target>
-    <target android:name="coin">
-        <aapt:attr name="android:animation">
-            <objectAnimator
-                android:duration="250"
+                android:duration="180"
                 android:interpolator="@android:interpolator/overshoot"
                 android:propertyName="scaleY"
-                android:startOffset="400"
+                android:startOffset="640"
                 android:valueFrom="0"
                 android:valueTo="1"
                 android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+
+    <target android:name="snap">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="200"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:startOffset="800">
+                <propertyValuesHolder
+                    android:propertyName="scaleX"
+                    android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="1" />
+                    <keyframe android:fraction="0.5" android:value="1.7" />
+                    <keyframe android:fraction="1" android:value="1" />
+                </propertyValuesHolder>
+                <propertyValuesHolder
+                    android:propertyName="scaleY"
+                    android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="1" />
+                    <keyframe android:fraction="0.5" android:value="1.7" />
+                    <keyframe android:fraction="1" android:value="1" />
+                </propertyValuesHolder>
+            </objectAnimator>
         </aapt:attr>
     </target>
 </animated-vector>
