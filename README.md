@@ -7,12 +7,18 @@
 ## Cómo instalar
 
 FlowTa se distribuye desde las [releases de GitHub](https://github.com/J4x0-o2/FlowTa/releases/latest)
-(versión actual **1.6.0**). Requiere Android 10 o superior. Descarga `FlowTa-<versión>.apk`, ábrelo y
+(versión actual **1.6.1**). Requiere Android 10 o superior. Descarga `FlowTa-<versión>.apk`, ábrelo y
 permite la instalación desde esa fuente cuando Android lo pida; también puedes agregar la URL del
 repositorio en [Obtainium](https://github.com/ImranR98/Obtainium) para recibir avisos de versiones nuevas.
 
 Desde la 1.1.0 la app se firma con el mismo certificado que MiCuadre (necesario para la integración).
 Si tienes instalada una versión firmada con otro certificado, Android no deja actualizarla encima.
+
+## Novedades en 1.6.1
+
+- **Salida más suave de la pantalla de inicio.** Al abrir la app, la billetera ahora se desvanece junto con el fondo en vez de quedarse encima de la app y desaparecer de golpe.
+
+Actualiza encima de la 1.6.0 sin perder datos: no hay cambio de esquema.
 
 ## Novedades en 1.6.0
 
