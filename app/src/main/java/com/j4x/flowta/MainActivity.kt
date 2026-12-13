@@ -93,7 +93,14 @@ class MainActivity : ComponentActivity() {
             val remainingMs = if (start != null && duration != null) {
                 Duration.between(Instant.now(), start.plus(duration)).toMillis().coerceAtLeast(0)
             } else 0L
-            // Taking over the exit drops the system fade, so fade out here instead of cutting.
+            // Taking over the exit drops the system fade, so fade out here instead of cutting. The
+            // animated icon is drawn in its own surface (iconView), which the container's alpha
+            // does not reach: fade it too, or the wallet stays opaque over the app until remove().
+            view.iconView?.animate()
+                ?.alpha(0f)
+                ?.setStartDelay(remainingMs)
+                ?.setDuration(SPLASH_FADE_MS)
+                ?.start()
             view.animate()
                 .alpha(0f)
                 .setStartDelay(remainingMs)
