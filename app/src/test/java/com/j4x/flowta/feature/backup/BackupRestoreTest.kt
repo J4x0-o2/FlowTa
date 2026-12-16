@@ -35,11 +35,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.io.IOException
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -411,6 +413,22 @@ class BackupRestoreTest {
             SeedDefaultTypesUseCase(TransactionTypeRepositoryImpl(db.transactionTypeQueries)), journal
         )().getOrThrow()
         assertEquals(listOf(false, true, false), undoOffered)
+    }
+
+    @Test
+    fun aCopyThatCannotBeDeleted_isReported_andStaysOffered() = runTest {
+        val journal = journal()
+        val opened = repository().open(repository().export(null).getOrThrow(), null).getOrThrow()
+        restore(journal)(opened).getOrThrow()
+        val folder = File(folder.root, "restore")
+        assumeTrue(folder.setWritable(false) && !File(folder, "probe").runCatching { createNewFile() }.getOrDefault(false))
+
+        try {
+            assertTrue(runCatching { journal.clear() }.exceptionOrNull() is IOException)
+            assertTrue(journal.hasPrevious.value)
+        } finally {
+            folder.setWritable(true)
+        }
     }
 
     @Test

@@ -26,7 +26,7 @@ class DocumentBackupFiles @Inject constructor(
     }
 
     override suspend fun write(uri: String, bytes: ByteArray): WriteResult {
-        val empty = inBackground { isEmpty(uri) }.getOrElse {
+        val empty = retrying { isEmpty(uri) }.getOrElse {
             Log.w(TAG, "Could not tell whether the document is empty", it)
             return WriteResult.Failed
         }
@@ -45,11 +45,10 @@ class DocumentBackupFiles @Inject constructor(
         return result
     }
 
-    /** Cloud providers may need a moment before they serve what was just written. */
     private suspend fun verify(uri: String, expected: ByteArray): WriteResult {
         var result = WriteResult.SavedUnverified
-        repeat(VERIFY_ATTEMPTS) { attempt ->
-            if (attempt > 0) delay(VERIFY_RETRY_MILLIS)
+        repeat(ATTEMPTS) { attempt ->
+            if (attempt > 0) delay(RETRY_MILLIS)
             read(uri)
                 .onSuccess { if (it.contentEquals(expected)) return WriteResult.Saved else result = WriteResult.Failed }
                 .onFailure { Log.w(TAG, "Could not read the backup back", it) }
@@ -84,6 +83,16 @@ class DocumentBackupFiles @Inject constructor(
         }
     }
 
+    private suspend fun <T> retrying(block: () -> T): Result<T> {
+        var result = inBackground(block)
+        repeat(ATTEMPTS - 1) {
+            if (result.isSuccess) return result
+            delay(RETRY_MILLIS)
+            result = inBackground(block)
+        }
+        return result
+    }
+
     private suspend fun <T> inBackground(block: () -> T): Result<T> = withContext(Dispatchers.IO) {
         try {
             Result.success(block())
@@ -96,8 +105,10 @@ class DocumentBackupFiles @Inject constructor(
 
     private companion object {
         const val TAG = "BackupFiles"
-        const val VERIFY_ATTEMPTS = 3
-        const val VERIFY_RETRY_MILLIS = 1_000L
+
+        /** Cloud providers may need a moment before they serve a document just created or written. */
+        const val ATTEMPTS = 3
+        const val RETRY_MILLIS = 1_000L
 
         /** Far above any real backup; picking a video by mistake must not exhaust the memory. */
         const val MAX_BYTES = 50 * 1024 * 1024

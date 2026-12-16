@@ -1,5 +1,7 @@
 package com.j4x.flowta.feature.debts.presentation
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -70,89 +72,95 @@ fun DebtPaymentSheet(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Column {
-                Text("Abonar a ${debt.name}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text(
-                    buildAnnotatedString {
-                        append("Saldo pendiente ")
-                        withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = flowColors.expenseText)) {
-                            append(money(debt.balance))
-                        }
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            AmountInput(
-                value = amountText,
-                onValueChange = { amountText = it },
-                label = "Monto del abono",
-                textStyle = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                lastChip?.let { value ->
-                    AmountChip("Último abono · ${money(value)}", amount == value) {
-                        amountText = amountInputText(value, code)
-                    }
-                }
-                AmountChip("Pagar todo · ${money(debt.balance)}", amount == debt.balance) {
-                    amountText = amountInputText(debt.balance, code)
-                }
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Sale de la cuenta", style = MaterialTheme.typography.labelLarge)
-                accounts.forEach { account ->
-                    val selected = account.id == accountId
-                    Surface(
-                        onClick = { accountId = account.id },
-                        shape = RoundedCornerShape(14.dp),
-                        color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            RadioButton(selected = selected, onClick = { accountId = account.id })
-                            Text(account.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-                            Text(money(account.balance), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                }
-            }
-
-            OutlinedTextField(
-                value = note,
-                onValueChange = { note = it },
-                label = { Text("Nota (opcional)") },
-                placeholder = { Text("Ej.: cuota de diciembre") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("Después del abono quedan", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+            // Only the content scrolls: the button stays reachable with the keyboard open or many accounts.
+            Column(
+                modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Column {
+                    Text("Abonar a ${debt.name}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Text(
                         buildAnnotatedString {
+                            append("Saldo pendiente ")
                             withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = flowColors.expenseText)) {
-                                append(money(preview.remaining))
-                            }
-                            append(" · ")
-                            withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = flowColors.incomeText)) {
-                                append("${preview.percentPaid}% pagado")
+                                append(money(debt.balance))
                             }
                         },
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                }
+
+                AmountInput(
+                    value = amountText,
+                    onValueChange = { amountText = it },
+                    label = "Monto del abono",
+                    textStyle = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    lastChip?.let { value ->
+                        AmountChip("Último abono · ${money(value)}", amount == value) {
+                            amountText = amountInputText(value, code)
+                        }
+                    }
+                    AmountChip("Pagar todo · ${money(debt.balance)}", amount == debt.balance) {
+                        amountText = amountInputText(debt.balance, code)
+                    }
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Sale de la cuenta", style = MaterialTheme.typography.labelLarge)
+                    accounts.forEach { account ->
+                        val selected = account.id == accountId
+                        Surface(
+                            onClick = { accountId = account.id },
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(selected = selected, onClick = { accountId = account.id })
+                                Text(account.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                                Text(money(account.balance), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = it },
+                    label = { Text("Nota (opcional)") },
+                    placeholder = { Text("Ej.: cuota de diciembre") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Después del abono quedan", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                        Text(
+                            buildAnnotatedString {
+                                withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = flowColors.expenseText)) {
+                                    append(money(preview.remaining))
+                                }
+                                append(" · ")
+                                withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = flowColors.incomeText)) {
+                                    append("${preview.percentPaid}% pagado")
+                                }
+                            },
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
                 }
             }
 

@@ -30,21 +30,21 @@ class FileRestoreJournal(private val directory: File) : RestoreJournal {
 
     override suspend fun complete() = onDisk {
         if (pendingPrevious.exists()) pendingPrevious.moveTo(previous)
-        target.delete()
+        target.deleteOrThrow()
         _hasPrevious.value = previous.exists()
     }
 
     override suspend fun abort() = onDisk {
-        target.delete()
-        pendingPrevious.delete()
-        Unit
+        target.deleteOrThrow()
+        pendingPrevious.deleteOrThrow()
     }
 
     override suspend fun previous(): ByteArray? = onDisk { previous.readOrNull() }
 
     override suspend fun clear() = onDisk {
-        directory.deleteRecursively()
+        val deleted = directory.deleteRecursively()
         _hasPrevious.value = previous.exists()
+        if (!deleted) throw IOException("The copies could not be deleted")
     }
 
     /** Reaches the disk before taking its final name, so a crash never leaves a half-written copy. */
@@ -61,6 +61,10 @@ class FileRestoreJournal(private val directory: File) : RestoreJournal {
 
     private fun File.moveTo(destination: File) {
         if (!renameTo(destination)) throw IOException("Could not replace ${destination.name}")
+    }
+
+    private fun File.deleteOrThrow() {
+        if (!delete() && exists()) throw IOException("Could not delete $name")
     }
 
     private fun File.readOrNull(): ByteArray? = if (exists()) readBytes() else null

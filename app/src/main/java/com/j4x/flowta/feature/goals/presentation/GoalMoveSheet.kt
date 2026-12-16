@@ -1,5 +1,7 @@
 package com.j4x.flowta.feature.goals.presentation
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -78,88 +80,94 @@ fun GoalMoveSheet(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            MoveTabs(kind) { kind = it; amountText = "" }
+            // Only the content scrolls: the button stays reachable with the keyboard open or many accounts.
+            Column(
+                modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                MoveTabs(kind) { kind = it; amountText = "" }
 
-            Column {
-                Text(
-                    (if (contributing) "Aportar a " else "Retirar de ") + goal.name,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    buildAnnotatedString {
-                        append("Ahorrado ")
-                        withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = goalColors.text)) { append(money(goal.currentAmount)) }
-                        append(" de ${money(goal.targetAmount)}")
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            AmountInput(
-                value = amountText,
-                onValueChange = { amountText = it },
-                label = "Monto",
-                textStyle = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            if (chips.isNotEmpty()) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    chips.forEach { chip ->
-                        AmountChip("${chip.label} · ${money(chip.amount)}", amount == chip.amount) {
-                            amountText = amountInputText(chip.amount, code)
-                        }
-                    }
-                }
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(if (contributing) "Sale de la cuenta" else "Entra a la cuenta", style = MaterialTheme.typography.labelLarge)
-                accounts.forEach { item ->
-                    val selected = item.id == accountId
-                    Surface(
-                        onClick = { accountId = item.id },
-                        shape = RoundedCornerShape(14.dp),
-                        color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            RadioButton(selected = selected, onClick = { accountId = item.id })
-                            Text(item.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-                            Text(money(item.balance), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                }
-            }
-
-            OutlinedTextField(
-                value = note,
-                onValueChange = { note = it },
-                label = { Text("Nota (opcional)") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(if (contributing) "Después del aporte" else "Después del retiro", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                Column {
+                    Text(
+                        (if (contributing) "Aportar a " else "Retirar de ") + goal.name,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
                     Text(
                         buildAnnotatedString {
-                            withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = goalColors.text)) { append(money(preview.saved)) }
-                            append(" · ")
-                            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("${preview.percent}% logrado") }
+                            append("Ahorrado ")
+                            withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = goalColors.text)) { append(money(goal.currentAmount)) }
+                            append(" de ${money(goal.targetAmount)}")
                         },
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                }
+
+                AmountInput(
+                    value = amountText,
+                    onValueChange = { amountText = it },
+                    label = "Monto",
+                    textStyle = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                if (chips.isNotEmpty()) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        chips.forEach { chip ->
+                            AmountChip("${chip.label} · ${money(chip.amount)}", amount == chip.amount) {
+                                amountText = amountInputText(chip.amount, code)
+                            }
+                        }
+                    }
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(if (contributing) "Sale de la cuenta" else "Entra a la cuenta", style = MaterialTheme.typography.labelLarge)
+                    accounts.forEach { item ->
+                        val selected = item.id == accountId
+                        Surface(
+                            onClick = { accountId = item.id },
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(selected = selected, onClick = { accountId = item.id })
+                                Text(item.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                                Text(money(item.balance), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = it },
+                    label = { Text("Nota (opcional)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(if (contributing) "Después del aporte" else "Después del retiro", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                        Text(
+                            buildAnnotatedString {
+                                withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = goalColors.text)) { append(money(preview.saved)) }
+                                append(" · ")
+                                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("${preview.percent}% logrado") }
+                            },
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
                 }
             }
 

@@ -1,7 +1,7 @@
 package com.j4x.flowta
 
 import androidx.compose.ui.test.ComposeTimeoutException
-import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -60,7 +60,7 @@ class GoalsFlowTest {
                 compose.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty()
             }
         } catch (e: ComposeTimeoutException) {
-            throw AssertionError("\"$text\" never appeared. Screen:\n" + compose.onRoot().printToString(), e)
+            throw AssertionError("\"$text\" never appeared. Screen:\n" + compose.onAllNodes(isRoot()).printToString(), e)
         }
     }
 

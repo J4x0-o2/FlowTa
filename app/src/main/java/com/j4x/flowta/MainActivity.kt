@@ -5,6 +5,7 @@ import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -74,10 +75,8 @@ class MainActivity : ComponentActivity() {
             }
             val lock by lockViewModel.state.collectAsStateWithLifecycle()
             // With the lock on, the recent apps screen must not show the balance either.
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                LaunchedEffect(state.preferences.appLockEnabled) {
-                    setRecentsScreenshotEnabled(!state.preferences.appLockEnabled)
-                }
+            LaunchedEffect(state.preferences.appLockEnabled) {
+                hideFromRecents(state.preferences.appLockEnabled)
             }
             val currencyCode   = CurrencyCode.entries
                 .find { it.displayCode == state.preferences.currencyCode } ?: CurrencyCode.USD
@@ -122,6 +121,15 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         debtIdFrom(intent)?.let { pendingDebtId = it }
+    }
+
+    /** Before Android 13 the only way also blocks the user's own screenshots. */
+    private fun hideFromRecents(hide: Boolean) {
+        when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> setRecentsScreenshotEnabled(!hide)
+            hide -> window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            else -> window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
     }
 
     private fun debtIdFrom(intent: Intent?): String? =

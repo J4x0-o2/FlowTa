@@ -29,6 +29,9 @@ sealed interface SettingsIntent {
 }
 
 sealed interface SettingsEffect {
-    /** All data was erased; the screen must navigate to the start destination clearing the back stack. */
-    data object DataReset : SettingsEffect
+    /**
+     * All data was erased; the screen must navigate to the start destination clearing the back stack.
+     * [undoCopyLeft]: the copy kept by the last restore could not be deleted, and the user must know.
+     */
+    data class DataReset(val undoCopyLeft: Boolean) : SettingsEffect
 }
