@@ -15,12 +15,19 @@ import com.j4x.flowta.feature.settings.data.repository.AppDataRepositoryImpl
 import com.j4x.flowta.feature.settings.domain.model.AppTheme
 import com.j4x.flowta.feature.settings.domain.model.UserPreferences
 import com.j4x.flowta.feature.settings.domain.repository.SettingsRepository
+import com.j4x.flowta.feature.settings.domain.usecase.ResetAllDataUseCase
+import com.j4x.flowta.feature.types.data.repository.TransactionTypeRepositoryImpl
+import com.j4x.flowta.feature.types.domain.usecase.SeedDefaultTypesUseCase
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.json.JSONObject
 import org.junit.After
@@ -37,6 +44,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class BackupRestoreTest {
 
     @get:Rule val folder = TemporaryFolder()
@@ -384,6 +392,25 @@ class BackupRestoreTest {
         restore().resumeInterrupted()
         assertEquals(before, dump())
         coVerify(exactly = 0) { settings.setTheme(any()); work.cancelAll() }
+    }
+
+    /** The app keeps a single journal while it runs, so the option must change on that same instance. */
+    @Test
+    fun theUndoOption_appearsAfterARestore_andDisappearsAfterErasingAllData_withoutRestartingTheApp() = runTest {
+        val journal = journal()
+        val undoOffered = mutableListOf<Boolean>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { journal.hasPrevious.toList(undoOffered) }
+        val opened = repository().open(repository().export(null).getOrThrow(), null).getOrThrow()
+        assertEquals(listOf(false), undoOffered)
+
+        restore(journal)(opened).getOrThrow()
+        assertEquals(listOf(false, true), undoOffered)
+
+        ResetAllDataUseCase(
+            appData(), settings, work,
+            SeedDefaultTypesUseCase(TransactionTypeRepositoryImpl(db.transactionTypeQueries)), journal
+        )().getOrThrow()
+        assertEquals(listOf(false, true, false), undoOffered)
     }
 
     @Test
