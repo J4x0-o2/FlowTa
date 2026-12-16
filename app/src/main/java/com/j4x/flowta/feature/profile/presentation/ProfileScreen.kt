@@ -18,11 +18,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -33,7 +31,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -102,7 +99,6 @@ fun ProfileScreen(navController: NavController) {
     val money = rememberMoney()
 
     var activeSheet by remember { mutableStateOf<ActiveSheet?>(null) }
-    var showLogoutDialog by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     ConsumeNavMessage(navController, snackbarHostState)
 
@@ -335,35 +331,6 @@ fun ProfileScreen(navController: NavController) {
                 )
             }
 
-            // Cerrar sesión
-            item {
-                Surface(
-                    onClick = { showLogoutDialog = true },
-                    shape = RoundedCornerShape(12.dp),
-                    color = flowColors.expenseText.copy(alpha = 0.08f)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ExitToApp,
-                            contentDescription = null,
-                            tint = flowColors.expenseText,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(
-                            "Cerrar sesión",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = flowColors.expenseText
-                        )
-                    }
-                }
-            }
-
             item { Spacer(Modifier.height(8.dp)) }
         }
     }
@@ -373,29 +340,6 @@ fun ProfileScreen(navController: NavController) {
             app = app,
             onConfirm = { connectedAppsViewModel.onIntent(ConnectedAppsIntent.ConfirmDisconnect) },
             onDismiss = { connectedAppsViewModel.onIntent(ConnectedAppsIntent.DismissDisconnect) }
-        )
-    }
-
-    if (showLogoutDialog) {
-        AlertDialog(
-            onDismissRequest = { showLogoutDialog = false },
-            title = { Text("Cerrar sesión") },
-            text  = { Text("¿Confirmás que querés cerrar la sesión?") },
-            confirmButton = {
-                TextButton(onClick = {
-                    showLogoutDialog = false
-                    navController.navigate(Screen.Transactions.route) {
-                        popUpTo(0) { inclusive = true }
-                    }
-                }) {
-                    Text("Cerrar sesión", color = flowColors.expenseText)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showLogoutDialog = false }) {
-                    Text("Cancelar")
-                }
-            }
         )
     }
 

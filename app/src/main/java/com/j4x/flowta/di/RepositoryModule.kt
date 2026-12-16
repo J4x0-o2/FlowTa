@@ -5,6 +5,8 @@ import com.j4x.flowta.feature.accounts.domain.repository.AccountRepository
 import com.j4x.flowta.feature.accounts.data.repository.AccountResetRepositoryImpl
 import com.j4x.flowta.feature.accounts.domain.repository.AccountResetRepository
 import com.j4x.flowta.feature.backup.data.BackupRepositoryImpl
+import com.j4x.flowta.feature.backup.data.DocumentBackupFiles
+import com.j4x.flowta.feature.backup.domain.BackupFiles
 import com.j4x.flowta.feature.backup.domain.BackupRepository
 import com.j4x.flowta.feature.debts.data.repository.DebtRepositoryImpl
 import com.j4x.flowta.feature.debts.domain.repository.DebtRepository
@@ -80,6 +82,9 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun bindBackupRepository(impl: BackupRepositoryImpl): BackupRepository
+
+    @Binds @Singleton
+    abstract fun bindBackupFiles(impl: DocumentBackupFiles): BackupFiles
 
     @Binds @Singleton
     abstract fun bindIntegrationLinkRepository(impl: IntegrationLinkRepositoryImpl): IntegrationLinkRepository

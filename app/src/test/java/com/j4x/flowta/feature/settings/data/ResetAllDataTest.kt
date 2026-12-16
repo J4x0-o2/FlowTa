@@ -34,6 +34,7 @@ class ResetAllDataTest {
         override suspend fun setCurrency(code: String) = Unit
         override suspend fun setLanguage(language: String) = Unit
         override suspend fun setIncludeGoalsInCapital(include: Boolean) = Unit
+        override suspend fun setAppLockEnabled(enabled: Boolean) = Unit
         override suspend fun clear() { clearCalls++; events += "settings.clear"; clearFailure?.let { throw it } }
     }
 

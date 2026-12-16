@@ -4,23 +4,36 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.Modifier
 import com.j4x.flowta.core.domain.model.CurrencyCode
 import com.j4x.flowta.core.presentation.LocalCurrencyCode
 import com.j4x.flowta.core.presentation.LocalCurrencySymbol
 import com.j4x.flowta.core.presentation.navigation.NavGraph
 import com.j4x.flowta.core.presentation.theme.FlowTaTheme
+import com.j4x.flowta.feature.backup.presentation.BackupDialogs
+import com.j4x.flowta.feature.backup.presentation.BackupPickers
+import com.j4x.flowta.feature.backup.presentation.BackupViewModel
+import com.j4x.flowta.feature.lock.AppLockState
+import com.j4x.flowta.feature.lock.AppLockViewModel
+import com.j4x.flowta.feature.lock.LockScreen
 import com.j4x.flowta.feature.settings.domain.model.AppTheme
 import com.j4x.flowta.feature.settings.presentation.SettingsViewModel
 import com.j4x.flowta.feature.debts.data.work.AndroidDebtReminderNotifier
@@ -32,6 +45,8 @@ import java.time.Instant
 class MainActivity : ComponentActivity() {
 
     private val settingsViewModel: SettingsViewModel by viewModels()
+    private val lockViewModel: AppLockViewModel by viewModels()
+    private val backupViewModel: BackupViewModel by viewModels()
 
     /** Debt id from a tapped reminder notification, until the NavGraph has opened its detail. */
     private var pendingDebtId by mutableStateOf<String?>(null)
@@ -57,6 +72,13 @@ class MainActivity : ComponentActivity() {
                 )
                 onDispose {}
             }
+            val lock by lockViewModel.state.collectAsStateWithLifecycle()
+            // With the lock on, the recent apps screen must not show the balance either.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                LaunchedEffect(state.preferences.appLockEnabled) {
+                    setRecentsScreenshotEnabled(!state.preferences.appLockEnabled)
+                }
+            }
             val currencyCode   = CurrencyCode.entries
                 .find { it.displayCode == state.preferences.currencyCode } ?: CurrencyCode.USD
             val currencySymbol = currencyCode.symbol
@@ -65,10 +87,35 @@ class MainActivity : ComponentActivity() {
                     LocalCurrencySymbol provides currencySymbol,
                     LocalCurrencyCode   provides currencyCode
                 ) {
-                    NavGraph(pendingDebtId = pendingDebtId, onPendingDebtHandled = { pendingDebtId = null })
+                    BackupPickers(backupViewModel)
+                    // The content leaves the composition while locked, instead of being covered:
+                    // sheets and dialogs live in their own windows, above any cover. The holder
+                    // keeps its navigation state meanwhile.
+                    val content = rememberSaveableStateHolder()
+                    when (lock) {
+                        AppLockState.Loading ->
+                            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {}
+                        AppLockState.Locked -> LockScreen(lockViewModel)
+                        AppLockState.Unlocked -> {
+                            content.SaveableStateProvider("app") {
+                                NavGraph(pendingDebtId = pendingDebtId, onPendingDebtHandled = { pendingDebtId = null })
+                            }
+                            BackupDialogs(backupViewModel)
+                        }
+                    }
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        lockViewModel.onForeground(SystemClock.elapsedRealtime())
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) lockViewModel.onBackground(SystemClock.elapsedRealtime())
     }
 
     override fun onNewIntent(intent: Intent) {
