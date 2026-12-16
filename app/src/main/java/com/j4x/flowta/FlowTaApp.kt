@@ -8,6 +8,7 @@ import android.util.Log
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import dagger.hilt.android.HiltAndroidApp
+import com.j4x.flowta.feature.backup.domain.RestoreBackupUseCase
 import com.j4x.flowta.feature.types.domain.usecase.SeedDefaultTypesUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +21,8 @@ class FlowTaApp : Application(), Configuration.Provider {
 
     @Inject lateinit var workerFactory: HiltWorkerFactory
     @Inject lateinit var seedDefaultTypes: SeedDefaultTypesUseCase
+
+    @Inject lateinit var restoreBackup: RestoreBackupUseCase
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -34,6 +37,8 @@ class FlowTaApp : Application(), Configuration.Provider {
         // Seed-if-empty on every launch (idempotent, never throws): covers first run, and a reset
         // whose re-seed failed, without waiting for the Profile screen to be opened.
         appScope.launch {
+            // First: it compares the stored data with the backup, and seeding would change it.
+            restoreBackup.resumeInterrupted()
             seedDefaultTypes().onFailure { Log.w("FlowTaApp", "Default types seeding failed", it) }
         }
     }

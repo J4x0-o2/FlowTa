@@ -180,7 +180,8 @@ private fun ConfirmRestoreDialog(summary: BackupSummary, onConfirm: () -> Unit, 
                         "• Transferencias: ${summary.transfers}\n• Metas: ${summary.goals}\n• Deudas: ${summary.debts}"
                 )
                 Text(
-                    "Reemplazará todos los datos que tienes ahora en FlowTa. Esta acción no se puede deshacer.",
+                    "Reemplazará todos los datos que tienes ahora en FlowTa. Antes guardaremos una copia de ellos en este " +
+                        "teléfono, por si quieres volver atrás.",
                     color = MaterialTheme.colorScheme.error
                 )
             }

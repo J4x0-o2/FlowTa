@@ -32,8 +32,16 @@ class BackupRepositoryImpl @Inject constructor(
             ),
             tables      = readTables()
         )
-        BackupCodec.encode(content, password)
+        BackupCodec.encode(content, password).also { bytes ->
+            check(BackupCodec.decode(bytes, password) == content) { "The backup does not read back identical" }
+        }
     }
+
+    override suspend fun encode(backup: OpenedBackup): Result<ByteArray> =
+        inBackground { BackupCodec.encode(backup as BackupContent, password = null) }
+
+    override suspend fun currentDataMatches(backup: OpenedBackup): Boolean =
+        withContext(Dispatchers.IO) { readTables().hasSameRowsAs((backup as BackupContent).tables) }
 
     override suspend fun open(bytes: ByteArray, password: String?): Result<OpenedBackup> =
         inBackground { BackupCodec.decode(bytes, password) }
@@ -51,6 +59,8 @@ class BackupRepositoryImpl @Inject constructor(
             tables.contributions.forEach(db.goalContributionQueries::restoreRow)
             tables.debtPayments.forEach(db.debtPaymentQueries::restoreRow)
             tables.links.forEach(db.integrationLinkQueries::restoreRow)
+            // Throwing here rolls everything back: the old data is only gone once the new one is proven.
+            check(readTables().hasSameRowsAs(tables)) { "The restored data does not match the backup" }
         }
     }
 

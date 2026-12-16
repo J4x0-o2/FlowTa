@@ -11,7 +11,11 @@ sealed interface BackupStep {
     data class Finished(val title: String, val message: String) : BackupStep
 }
 
-data class BackupState(val step: BackupStep? = null)
+data class BackupState(
+    val step: BackupStep? = null,
+    /** The data replaced by the last restore is still available. */
+    val canUndoRestore: Boolean = false
+)
 
 sealed interface BackupIntent {
     data object StartExport : BackupIntent
@@ -22,6 +26,7 @@ sealed interface BackupIntent {
     /** [uri] is null when the user closed the picker. */
     data class ExportTargetPicked(val uri: String?) : BackupIntent
     data object StartRestore : BackupIntent
+    data object StartUndoRestore : BackupIntent
     data class RestoreSourcePicked(val uri: String?) : BackupIntent
     data class PasswordEntered(val password: String) : BackupIntent
     data object ConfirmRestore : BackupIntent

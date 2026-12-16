@@ -38,12 +38,21 @@ sealed class BackupError : Exception() {
 }
 
 interface BackupRepository {
-    /** Serializes all data; encrypted when [password] is not null. */
+    /** Serializes all data; encrypted when [password] is not null. Fails unless the result reads back identical. */
     suspend fun export(password: String?): Result<ByteArray>
 
     /** Reads a backup without touching current data. Fails with a [BackupError]. */
     suspend fun open(bytes: ByteArray, password: String?): Result<OpenedBackup>
 
-    /** Atomically replaces every row with the ones in [backup]. All or nothing. */
+    /** Serializes an opened backup again, without a password. */
+    suspend fun encode(backup: OpenedBackup): Result<ByteArray>
+
+    /**
+     * Atomically replaces every row with the ones in [backup], and checks that they were all stored
+     * before making it permanent. All or nothing.
+     */
     suspend fun replaceData(backup: OpenedBackup): Result<Unit>
+
+    /** Whether the stored data is exactly the one in [backup]. */
+    suspend fun currentDataMatches(backup: OpenedBackup): Boolean
 }

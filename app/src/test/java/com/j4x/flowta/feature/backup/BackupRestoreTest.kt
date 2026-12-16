@@ -4,6 +4,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.j4x.flowta.core.domain.work.WorkCanceller
 import com.j4x.flowta.database.FlowTaDatabase
 import com.j4x.flowta.feature.backup.data.BackupRepositoryImpl
+import com.j4x.flowta.feature.backup.data.FileRestoreJournal
 import com.j4x.flowta.feature.backup.domain.BackupError
 import com.j4x.flowta.feature.backup.domain.BackupSummary
 import com.j4x.flowta.feature.backup.domain.RestoreBackupUseCase
@@ -24,14 +25,20 @@ import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
 
 class BackupRestoreTest {
+
+    @get:Rule val folder = TemporaryFolder()
 
     private lateinit var driver: JdbcSqliteDriver
     private lateinit var db: FlowTaDatabase
@@ -70,8 +77,11 @@ class BackupRestoreTest {
     private fun repository() =
         BackupRepositoryImpl(db, appData(), settings, Clock.fixed(Instant.ofEpochMilli(NOW), ZoneOffset.UTC))
 
+    /** A new instance each time, like a new process reading the same folder. */
+    private fun journal() = FileRestoreJournal(File(folder.root, "restore"))
+
     private fun restore() = RestoreBackupUseCase(
-        repository(), settings, work,
+        repository(), journal(), settings, work,
         DebtRepositoryImpl(
             db.debtQueries, db.debtPaymentQueries, db.accountQueries, db.transactionQueries, db.transactionTypeQueries
         ),
@@ -186,6 +196,8 @@ class BackupRestoreTest {
         assertTrue(restore()(opened).isFailure)
 
         assertEquals(before, dump())
+        assertNull(journal().pendingTarget())
+        assertNull(journal().previous())
         coVerify(exactly = 0) { settings.setTheme(any()); work.cancelAll(); reminders.schedule(any()) }
     }
 
@@ -215,6 +227,104 @@ class BackupRestoreTest {
         assertTrue(restore()(opened).isSuccess)
 
         coVerify { reminders.schedule(match { it.id == "d1" }) }
+    }
+
+    @Test
+    fun rowsThatAreNotStoredAsInTheBackup_rollTheRestoreBack() = runTest {
+        val opened = repository().open(repository().export(null).getOrThrow(), null).getOrThrow()
+        db.accountQueries.updateBalance(7.0, "a")
+        // Inserts succeed but store something else: only comparing the result can notice it.
+        driver.execute(
+            null,
+            "CREATE TRIGGER corrupt AFTER INSERT ON account BEGIN UPDATE account SET balance = 0 WHERE id = NEW.id; END",
+            0
+        )
+        val before = dump()
+
+        assertTrue(restore()(opened).isFailure)
+
+        assertEquals(before, dump())
+    }
+
+    @Test
+    fun nothingIsReplaced_whenTheCurrentDataCannotBeCopiedFirst() = runTest {
+        val opened = repository().open(repository().export(null).getOrThrow(), null).getOrThrow()
+        db.accountQueries.updateBalance(7.0, "a")
+        val before = dump()
+        File(folder.root, "restore").writeText("a file where the folder should be")
+
+        assertTrue(restore()(opened).isFailure)
+
+        assertEquals(before, dump())
+    }
+
+    @Test
+    fun theReplacedData_canBeBroughtBack_andSoCanTheRestoredOne() = runTest {
+        val restored = dump()
+        val opened = repository().open(repository().export(null).getOrThrow(), null).getOrThrow()
+        db.accountQueries.updateBalance(7.0, "a")
+        val replaced = dump()
+        restore()(opened).getOrThrow()
+        assertEquals(restored, dump())
+        assertTrue(journal().hasPrevious.value)
+
+        suspend fun undo() =
+            restore()(repository().open(journal().previous()!!, null).getOrThrow()).getOrThrow()
+
+        undo()
+        assertEquals(replaced, dump())
+        undo()
+        assertEquals(restored, dump())
+    }
+
+    @Test
+    fun aRestoreInterruptedAfterReplacingTheData_isFinishedOnTheNextLaunch() = runTest {
+        val file = repository().export(null).getOrThrow()
+        val opened = repository().open(file, null).getOrThrow()
+        db.accountQueries.updateBalance(7.0, "a")
+        val previous = repository().export(null).getOrThrow()
+        journal().begin(target = file, previous = previous)
+        repository().replaceData(opened).getOrThrow() // and the process dies here
+
+        restore().resumeInterrupted()
+
+        coVerify { settings.setTheme("DARK"); reminders.schedule(match { it.id == "d1" }) }
+        assertNull(journal().pendingTarget())
+        assertTrue(previous.contentEquals(journal().previous()))
+    }
+
+    @Test
+    fun aRestoreInterruptedBeforeReplacingTheData_isForgotten_andKeepsTheEarlierUndoCopy() = runTest {
+        val file = repository().export(null).getOrThrow()
+        restore()(repository().open(file, null).getOrThrow()).getOrThrow()
+        val undoCopy = journal().previous()
+        io.mockk.clearMocks(settings, reminders, answers = false)
+        db.accountQueries.updateBalance(7.0, "a")
+        val before = dump()
+        journal().begin(target = file, previous = repository().export(null).getOrThrow()) // dies here
+
+        restore().resumeInterrupted()
+
+        assertEquals(before, dump())
+        assertNull(journal().pendingTarget())
+        assertTrue(undoCopy.contentEquals(journal().previous()))
+        coVerify(exactly = 0) { settings.setTheme(any()); reminders.schedule(any()) }
+    }
+
+    @Test
+    fun launchingWithoutAnInterruptedRestore_changesNothing() = runTest {
+        val before = dump()
+        restore().resumeInterrupted()
+        assertEquals(before, dump())
+        coVerify(exactly = 0) { settings.setTheme(any()); work.cancelAll() }
+    }
+
+    @Test
+    fun clearingTheJournal_leavesNoCopyBehind() = runTest {
+        restore()(repository().open(repository().export(null).getOrThrow(), null).getOrThrow()).getOrThrow()
+        journal().clear()
+        assertNull(journal().previous())
+        assertFalse(journal().hasPrevious.value)
     }
 
     private companion object {

@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.AttachMoney
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DarkMode
@@ -80,6 +81,7 @@ fun SettingsBottomSheet(
     backupViewModel: BackupViewModel = hiltViewModel(LocalContext.current.findActivity() as ComponentActivity)
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val backupState by backupViewModel.state.collectAsStateWithLifecycle()
     val prefs = state.preferences
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -299,6 +301,15 @@ fun SettingsBottomSheet(
                         description = "Reemplaza tus datos actuales por los de un archivo.",
                         onClick     = { backupViewModel.onIntent(BackupIntent.StartRestore) }
                     )
+                    if (backupState.canUndoRestore) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+                        ActionRow(
+                            icon        = Icons.AutoMirrored.Filled.Undo,
+                            title       = "Deshacer la última restauración",
+                            description = "Vuelve a los datos que tenías antes de restaurar.",
+                            onClick     = { backupViewModel.onIntent(BackupIntent.StartUndoRestore) }
+                        )
+                    }
                 }
             }
 

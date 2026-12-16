@@ -16,8 +16,9 @@ Si tienes instalada una versión firmada con otro certificado, Android no deja a
 
 ## Novedades en 1.7.0
 
-- **Copias de seguridad.** Desde *Ajustes › Exportar copia de seguridad* guardas todos tus datos en un archivo, donde tú elijas: el teléfono, Drive o cualquier otra nube instalada. Si quieres, la proteges con una contraseña y el archivo queda cifrado; si la olvidas, esa copia no se puede recuperar.
-- **Restaurar una copia.** *Ajustes › Restaurar copia de seguridad* muestra la fecha y el contenido de la copia antes de aplicarla. Reemplaza los datos actuales (no los mezcla) y vuelve a programar los recordatorios de deudas. Si algo falla, tus datos quedan como estaban.
+- **Copias de seguridad.** Desde *Ajustes › Exportar copia de seguridad* guardas todos tus datos en un archivo, donde tú elijas: el teléfono, Drive o cualquier otra nube instalada. Si quieres, la proteges con una contraseña y el archivo queda cifrado; si la olvidas, esa copia no se puede recuperar. Al guardar, FlowTa relee el archivo para comprobar que quedó completo y nunca escribe encima de uno existente.
+- **Restaurar una copia.** *Ajustes › Restaurar copia de seguridad* muestra la fecha y el contenido de la copia antes de aplicarla. Reemplaza los datos actuales (no los mezcla) y vuelve a programar los recordatorios de deudas. Los datos actuales solo se reemplazan después de guardar una copia de ellos y de comprobar que los nuevos son idénticos a los del archivo; si algo falla, quedan como estaban.
+- **Deshacer una restauración.** Si elegiste el archivo equivocado, *Ajustes › Deshacer la última restauración* vuelve a los datos anteriores.
 - **Bloqueo de la app, opcional.** Pide tu huella o el PIN del teléfono al abrir FlowTa y al volver después de un minuto. Viene apagado y se activa en Ajustes.
 - **Acerca de.** Al final de Ajustes, toca la versión para ver el autor y el enlace al repositorio.
 - Se quitó *Cerrar sesión* del perfil: FlowTa no tiene cuentas de usuario y el botón solo volvía al inicio.
@@ -167,7 +168,7 @@ app/src/main/java/com/j4x/flowta/
 - El historial y las métricas agrupan por fecha local en Kotlin (`HistoryAggregator`, `MetricsAggregator` y `MetricsPeriod`, dominio puro) y no en SQL.
 - La agrupación de burbujas del inicio es una función pura (`groupFeed`) separada de la pantalla.
 - El próximo aviso de cada recordatorio lo calcula una función pura (`DebtReminderTrigger`) y se programa como un trabajo único de WorkManager por deuda; un mensual del día 31 avisa el último día de los meses más cortos.
-- Las copias son un JSON con número de versión (`BackupCodec`); con contraseña, el contenido va cifrado con AES-256-GCM y una clave derivada con PBKDF2. Se validan completas antes de tocar los datos y se restauran en una sola transacción. Al agregar una tabla o una columna, inclúyela en `BackupTables`; si una versión anterior de la app no podría leer el archivo, sube `BackupCodec.VERSION`.
+- Las copias son un JSON con número de versión (`BackupCodec`); con contraseña, el contenido va cifrado con AES-256-GCM y una clave derivada con PBKDF2. Se validan completas antes de tocar los datos y se restauran en una sola transacción, que se revierte si lo guardado no coincide con la copia. `RestoreJournal` guarda antes los datos reemplazados y permite terminar al abrir la app una restauración interrumpida. Al agregar una tabla o una columna, inclúyela en `BackupTables`; si una versión anterior de la app no podría leer el archivo, sube `BackupCodec.VERSION`.
 - Los colores de categorías se asignan por el orden de creación de las categorías, no por hash, para que nunca se repitan entre categorías (hasta 12) y sean estables entre pantallas.
 
 ## Compilar y ejecutar

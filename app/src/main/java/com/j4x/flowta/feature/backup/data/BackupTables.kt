@@ -38,6 +38,14 @@ data class BackupTables(
         .put("debt_payment", rows(debtPayments) { it.toJson() })
         .put("integration_link", rows(links) { it.toJson() })
 
+    /** Ignores the order, which the database does not guarantee. */
+    fun hasSameRowsAs(other: BackupTables): Boolean = allRows().zip(other.allRows()).all { (mine, theirs) ->
+        mine.size == theirs.size && mine.toSet() == theirs.toSet()
+    }
+
+    private fun allRows(): List<List<Any>> =
+        listOf(accounts, types, goals, debts, transactions, transfers, contributions, debtPayments, links)
+
     companion object {
         /** Throws [JSONException] when a table or a column is missing or has an unusable value. */
         fun fromJson(tables: JSONObject) = BackupTables(
