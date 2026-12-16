@@ -29,3 +29,11 @@ DELETE FROM debt_payment;
 -- Keeps the payments of an account whose movements were wiped; only the link to them is lost.
 clearTransactionLinkByAccount:
 UPDATE debt_payment SET transaction_id = NULL WHERE from_account_id = ?;
+
+-- Whole rows, for backups.
+backupRows:
+SELECT * FROM debt_payment;
+
+restoreRow:
+INSERT INTO debt_payment(id, debt_id, from_account_id, transaction_id, amount, note, created_at)
+VALUES ?;

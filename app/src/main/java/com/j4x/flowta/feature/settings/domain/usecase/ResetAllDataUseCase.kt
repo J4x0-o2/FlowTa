@@ -2,6 +2,7 @@ package com.j4x.flowta.feature.settings.domain.usecase
 
 import android.util.Log
 import com.j4x.flowta.core.domain.work.WorkCanceller
+import com.j4x.flowta.feature.backup.domain.RestoreJournal
 import com.j4x.flowta.feature.settings.domain.repository.AppDataRepository
 import com.j4x.flowta.feature.settings.domain.repository.SettingsRepository
 import com.j4x.flowta.feature.types.domain.usecase.SeedDefaultTypesUseCase
@@ -16,7 +17,8 @@ class ResetAllDataUseCase @Inject constructor(
     private val appData: AppDataRepository,
     private val settings: SettingsRepository,
     private val workCanceller: WorkCanceller,
-    private val seedDefaultTypes: SeedDefaultTypesUseCase
+    private val seedDefaultTypes: SeedDefaultTypesUseCase,
+    private val restoreJournal: RestoreJournal
 ) {
     suspend operator fun invoke(): Result<Unit> {
         // If the wipe fails nothing else is touched and the caller sees the failure.
@@ -34,6 +36,7 @@ class ResetAllDataUseCase @Inject constructor(
         // (FlowTaApp) if seeding fails here.
         bestEffort("seed default types") { seedDefaultTypes().getOrThrow() }
         bestEffort("clear preferences") { settings.clear() }
+        bestEffort("delete the copy kept by the last restore") { restoreJournal.clear() }
         bestEffort("cancel scheduled work") { workCanceller.cancelAll() }
         return Result.success(Unit)
     }

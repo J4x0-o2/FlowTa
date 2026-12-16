@@ -21,3 +21,11 @@ DELETE FROM integration_link WHERE source_app = ?;
 
 deleteAll:
 DELETE FROM integration_link;
+
+-- Whole rows, for backups.
+backupRows:
+SELECT * FROM integration_link;
+
+restoreRow:
+INSERT INTO integration_link(source_app, income_type_id, cash_account_id, transfer_account_id, created_at)
+VALUES ?;

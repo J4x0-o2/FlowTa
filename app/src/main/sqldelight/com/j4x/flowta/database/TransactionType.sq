@@ -27,3 +27,11 @@ DELETE FROM transaction_type WHERE id = ?;
 
 deleteAll:
 DELETE FROM transaction_type;
+
+-- Whole rows, for backups.
+backupRows:
+SELECT * FROM transaction_type;
+
+restoreRow:
+INSERT INTO transaction_type(id, name, category, created_at)
+VALUES ?;

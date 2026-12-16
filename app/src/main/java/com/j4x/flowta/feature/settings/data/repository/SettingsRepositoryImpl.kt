@@ -25,6 +25,7 @@ class SettingsRepositoryImpl @Inject constructor(
     private val currencyKey = stringPreferencesKey("currency")
     private val languageKey = stringPreferencesKey("language")
     private val includeGoalsKey = booleanPreferencesKey("include_goals_in_capital")
+    private val appLockKey = booleanPreferencesKey("app_lock_enabled")
 
     override fun getPreferences(): Flow<UserPreferences> =
         context.dataStore.data.map { prefs ->
@@ -32,7 +33,8 @@ class SettingsRepositoryImpl @Inject constructor(
                 theme        = AppTheme.valueOf(prefs[themeKey] ?: AppTheme.SYSTEM.name),
                 currencyCode = prefs[currencyKey] ?: "COP",
                 language     = prefs[languageKey] ?: "es",
-                includeGoalsInCapital = prefs[includeGoalsKey] ?: true
+                includeGoalsInCapital = prefs[includeGoalsKey] ?: true,
+                appLockEnabled = prefs[appLockKey] ?: false
             )
         }
 
@@ -46,6 +48,10 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setIncludeGoalsInCapital(include: Boolean) {
         context.dataStore.edit { it[includeGoalsKey] = include }
+    }
+
+    override suspend fun setAppLockEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[appLockKey] = enabled }
     }
 
     override suspend fun clear() {

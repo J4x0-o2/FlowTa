@@ -21,6 +21,7 @@ mockk                 = "1.13.11"
 androidxTestRunner    = "1.6.2"
 androidxTestExtJunit  = "1.2.1"
 espresso              = "3.7.0"
+orgJson               = "20240303"
 
 [libraries]
 androidx-core-ktx              = { group = "androidx.core",              name = "core-ktx",                   version.ref = "coreKtx" }
@@ -56,6 +57,7 @@ androidx-test-ext-junit        = { group = "androidx.test.ext",          name = 
 androidx-test-espresso-core    = { group = "androidx.test.espresso",     name = "espresso-core",              version.ref = "espresso" }
 compose-ui-test-junit4         = { group = "androidx.compose.ui",        name = "ui-test-junit4" }
 hilt-android-testing           = { group = "com.google.dagger",          name = "hilt-android-testing",       version.ref = "hilt" }
+org-json                       = { group = "org.json",                   name = "json",                       version.ref = "orgJson" }
 turbine                        = { group = "app.cash.turbine",           name = "turbine",                    version.ref = "turbine" }
 
 [plugins]

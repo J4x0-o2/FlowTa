@@ -40,3 +40,11 @@ DELETE FROM debt WHERE id = ?;
 
 deleteAll:
 DELETE FROM debt;
+
+-- Whole rows, for backups.
+backupRows:
+SELECT * FROM debt;
+
+restoreRow:
+INSERT INTO debt(id, name, creditor, total_amount, balance, deadline, reminder_frequency, reminder_day, reminder_date, reminder_minute_of_day, paid_off_at, created_at)
+VALUES ?;

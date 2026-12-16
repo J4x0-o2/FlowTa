@@ -12,7 +12,10 @@ import com.j4x.flowta.feature.types.data.repository.TransactionTypeRepositoryImp
 import com.j4x.flowta.feature.types.domain.usecase.SeedDefaultTypesUseCase
 import com.j4x.flowta.feature.settings.domain.repository.AppDataRepository
 import com.j4x.flowta.feature.types.domain.repository.TransactionTypeRepository
+import com.j4x.flowta.feature.backup.domain.RestoreJournal
+import io.mockk.coVerify
 import io.mockk.every
+import io.mockk.mockk
 import io.mockk.spyk
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -34,6 +37,7 @@ class ResetAllDataTest {
         override suspend fun setCurrency(code: String) = Unit
         override suspend fun setLanguage(language: String) = Unit
         override suspend fun setIncludeGoalsInCapital(include: Boolean) = Unit
+        override suspend fun setAppLockEnabled(enabled: Boolean) = Unit
         override suspend fun clear() { clearCalls++; events += "settings.clear"; clearFailure?.let { throw it } }
     }
 
@@ -68,6 +72,7 @@ class ResetAllDataTest {
     private val events = mutableListOf<String>()
     private lateinit var settings: FakeSettings
     private lateinit var work: FakeWork
+    private val journal = mockk<RestoreJournal>(relaxed = true)
 
     @Before
     fun setUp() {
@@ -107,7 +112,8 @@ class ResetAllDataTest {
         appData          = appData,
         settings         = settings,
         workCanceller    = work,
-        seedDefaultTypes = SeedDefaultTypesUseCase(types)
+        seedDefaultTypes = SeedDefaultTypesUseCase(types),
+        restoreJournal   = journal
     )
 
     @Test
@@ -170,6 +176,7 @@ class ResetAllDataTest {
 
         assertEquals(1, settings.clearCalls)
         assertEquals(1, work.cancelCalls)
+        coVerify(exactly = 1) { journal.clear() }
         assertEquals(listOf("wipe", "seed", "settings.clear", "work.cancel"), events)
     }
 

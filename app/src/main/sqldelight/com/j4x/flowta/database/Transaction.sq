@@ -97,3 +97,11 @@ DELETE FROM user_transaction WHERE account_id = ?;
 
 deleteAll:
 DELETE FROM user_transaction;
+
+-- Whole rows, for backups.
+backupRows:
+SELECT * FROM user_transaction;
+
+restoreRow:
+INSERT INTO user_transaction(id, amount, flow_type, transaction_type_id, source_type_id, account_id, note, created_at, source_app, external_id)
+VALUES ?;

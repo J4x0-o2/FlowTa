@@ -37,3 +37,11 @@ WHERE from_account_id = :accountId OR to_account_id = :accountId;
 
 deleteAll:
 DELETE FROM internal_transfer;
+
+-- Whole rows, for backups.
+backupRows:
+SELECT * FROM internal_transfer;
+
+restoreRow:
+INSERT INTO internal_transfer(id, from_account_id, to_account_id, transfer_type_id, amount, note, created_at)
+VALUES ?;

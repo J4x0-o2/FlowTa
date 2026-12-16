@@ -9,6 +9,7 @@ interface SettingsRepository {
     suspend fun setCurrency(code: String)
     suspend fun setLanguage(language: String)
     suspend fun setIncludeGoalsInCapital(include: Boolean)
+    suspend fun setAppLockEnabled(enabled: Boolean)
     /** Removes every stored preference so theme, currency and language return to their defaults. */
     suspend fun clear()
 }
