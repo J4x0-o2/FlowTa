@@ -8,11 +8,13 @@ import com.j4x.flowta.feature.settings.data.repository.AppDataRepositoryImpl
 import com.j4x.flowta.feature.settings.domain.model.UserPreferences
 import com.j4x.flowta.feature.settings.domain.repository.SettingsRepository
 import com.j4x.flowta.feature.settings.domain.usecase.ResetAllDataUseCase
+import com.j4x.flowta.feature.settings.domain.usecase.ResetOutcome
 import com.j4x.flowta.feature.types.data.repository.TransactionTypeRepositoryImpl
 import com.j4x.flowta.feature.types.domain.usecase.SeedDefaultTypesUseCase
 import com.j4x.flowta.feature.settings.domain.repository.AppDataRepository
 import com.j4x.flowta.feature.types.domain.repository.TransactionTypeRepository
 import com.j4x.flowta.feature.backup.domain.RestoreJournal
+import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
@@ -255,6 +257,16 @@ class ResetAllDataTest {
 
         assertTrue(useCase().invoke().isSuccess)
         assertEquals(1, settings.clearCalls)
+    }
+
+    @Test
+    fun resetAll_whenTheUndoCopyCannotBeDeleted_stillSucceeds_andSaysSo() = runTest {
+        assertEquals(ResetOutcome.Complete, useCase().invoke().getOrThrow())
+
+        coEvery { journal.clear() } throws IllegalStateException("disk")
+
+        assertEquals(ResetOutcome.UndoCopyLeft, useCase().invoke().getOrThrow())
+        assertEquals(2, work.cancelCalls)
     }
 
     @Test

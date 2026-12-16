@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.j4x.flowta.feature.settings.domain.model.UserPreferences
 import com.j4x.flowta.feature.settings.domain.repository.SettingsRepository
 import com.j4x.flowta.feature.settings.domain.usecase.ResetAllDataUseCase
+import com.j4x.flowta.feature.settings.domain.usecase.ResetOutcome
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -69,14 +70,14 @@ class SettingsViewModelResetTest {
 
     @Test
     fun confirm_success_runsUseCase_closesDialog_andEmitsDataReset() = runTest {
-        coEvery { resetAll.invoke() } returns Result.success(Unit)
+        coEvery { resetAll.invoke() } returns Result.success(ResetOutcome.UndoCopyLeft)
         val vm = viewModel()
         vm.onIntent(SettingsIntent.OpenResetAll)
         vm.onIntent(SettingsIntent.ResetConfirmationChanged("BORRAR"))
 
         vm.effects.test {
             vm.onIntent(SettingsIntent.ConfirmResetAll)
-            assertEquals(SettingsEffect.DataReset, awaitItem())
+            assertEquals(SettingsEffect.DataReset(undoCopyLeft = true), awaitItem())
         }
         coVerify(exactly = 1) { resetAll.invoke() }
         assertFalse(vm.state.value.showResetAll)

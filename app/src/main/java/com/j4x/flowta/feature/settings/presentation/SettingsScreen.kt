@@ -84,11 +84,21 @@ fun SettingsBottomSheet(
     val backupState by backupViewModel.state.collectAsStateWithLifecycle()
     val prefs = state.preferences
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val context = LocalContext.current
 
     LaunchedEffect(Unit) {
         viewModel.effects.collect { effect ->
             when (effect) {
-                SettingsEffect.DataReset -> onDataReset()
+                is SettingsEffect.DataReset -> {
+                    if (effect.undoCopyLeft) {
+                        Toast.makeText(
+                            context,
+                            "Se borraron tus datos, pero no la copia de la última restauración. Vuelve a intentarlo.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                    onDataReset()
+                }
             }
         }
     }

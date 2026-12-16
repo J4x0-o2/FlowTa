@@ -9,6 +9,13 @@ import com.j4x.flowta.feature.types.domain.usecase.SeedDefaultTypesUseCase
 import kotlinx.coroutines.CancellationException
 import javax.inject.Inject
 
+enum class ResetOutcome {
+    Complete,
+
+    /** Everything was erased except the copy of old data that the last restore kept. */
+    UndoCopyLeft
+}
+
 /**
  * Leaves the app as freshly installed: wipes the database, clears preferences, cancels scheduled
  * work and re-seeds the default transaction types. The process stays alive.
@@ -20,7 +27,7 @@ class ResetAllDataUseCase @Inject constructor(
     private val seedDefaultTypes: SeedDefaultTypesUseCase,
     private val restoreJournal: RestoreJournal
 ) {
-    suspend operator fun invoke(): Result<Unit> {
+    suspend operator fun invoke(): Result<ResetOutcome> {
         // If the wipe fails nothing else is touched and the caller sees the failure.
         val wipe = try {
             appData.wipeAll()
@@ -36,9 +43,13 @@ class ResetAllDataUseCase @Inject constructor(
         // (FlowTaApp) if seeding fails here.
         bestEffort("seed default types") { seedDefaultTypes().getOrThrow() }
         bestEffort("clear preferences") { settings.clear() }
-        bestEffort("delete the copy kept by the last restore") { restoreJournal.clear() }
+        var outcome = ResetOutcome.UndoCopyLeft
+        bestEffort("delete the copy kept by the last restore") {
+            restoreJournal.clear()
+            outcome = ResetOutcome.Complete
+        }
         bestEffort("cancel scheduled work") { workCanceller.cancelAll() }
-        return Result.success(Unit)
+        return Result.success(outcome)
     }
 
     private inline fun bestEffort(step: String, block: () -> Unit) {

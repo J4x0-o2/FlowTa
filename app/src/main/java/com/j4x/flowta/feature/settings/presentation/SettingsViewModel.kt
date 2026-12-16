@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.j4x.flowta.feature.settings.domain.repository.SettingsRepository
 import com.j4x.flowta.feature.settings.domain.usecase.ResetAllDataUseCase
+import com.j4x.flowta.feature.settings.domain.usecase.ResetOutcome
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -60,11 +61,11 @@ class SettingsViewModel @Inject constructor(
         _state.update { it.copy(isResetting = true, resetError = null) }
         viewModelScope.launch {
             resetAllData()
-                .onSuccess {
+                .onSuccess { outcome ->
                     _state.update {
                         it.copy(showResetAll = false, resetConfirmation = "", isResetting = false)
                     }
-                    _effects.send(SettingsEffect.DataReset)
+                    _effects.send(SettingsEffect.DataReset(undoCopyLeft = outcome == ResetOutcome.UndoCopyLeft))
                 }
                 .onFailure { e ->
                     _state.update { it.copy(isResetting = false, resetError = e.message ?: "Error") }

@@ -99,6 +99,14 @@ class DocumentBackupFilesTest {
     }
 
     @Test
+    fun aNewDocumentThatTheProviderServesLate_isStillWritten() = runTest {
+        var reads = 0
+        readable = { reads++ >= 2 }
+        assertEquals(WriteResult.Saved, files.write("uri", backup))
+        assertArrayEquals(backup, stored)
+    }
+
+    @Test
     fun aDocumentOfUnknownContent_isNotWritten() = runTest {
         stored = byteArrayOf(1, 2, 3)
         readable = { false }

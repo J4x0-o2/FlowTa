@@ -7,12 +7,21 @@
 ## Cómo instalar
 
 FlowTa se distribuye desde las [releases de GitHub](https://github.com/J4x0-o2/FlowTa/releases/latest)
-(versión actual **1.7.0**). Requiere Android 10 o superior. Descarga `FlowTa-<versión>.apk`, ábrelo y
+(versión actual **1.7.1**). Requiere Android 10 o superior. Descarga `FlowTa-<versión>.apk`, ábrelo y
 permite la instalación desde esa fuente cuando Android lo pida; también puedes agregar la URL del
 repositorio en [Obtainium](https://github.com/ImranR98/Obtainium) para recibir avisos de versiones nuevas.
 
 Desde la 1.1.0 la app se firma con el mismo certificado que MiCuadre (necesario para la integración).
 Si tienes instalada una versión firmada con otro certificado, Android no deja actualizarla encima.
+
+## Novedades en 1.7.1
+
+- **Botones siempre a la vista.** Al aportar a una meta o abonar a una deuda, el botón para guardar ya no queda tapado por el teclado ni fuera de la pantalla cuando tienes muchas cuentas. Las hojas de nueva cuenta y de categorías ahora se pueden deslizar.
+- **Bloqueo en Android 10 a 12.** Con el bloqueo activo, la vista de apps recientes ya no muestra tus datos. En esas versiones de Android eso también impide tomar capturas de pantalla de FlowTa mientras el bloqueo esté activo.
+- **Copias en la nube.** Si el servicio tarda en responder, FlowTa reintenta antes de dar por fallida la copia.
+- **Borrar todos los datos** avisa si no pudo eliminar la copia que guardó la última restauración.
+
+Actualiza encima de la 1.7.0 sin perder datos: no hay cambio de esquema.
 
 ## Novedades en 1.7.0
 
