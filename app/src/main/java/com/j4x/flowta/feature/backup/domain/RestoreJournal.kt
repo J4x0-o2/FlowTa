@@ -16,6 +16,9 @@ interface RestoreJournal {
     /** The target of a restore that neither completed nor aborted. */
     suspend fun pendingTarget(): ByteArray?
 
+    /** The data that such a restore was replacing. */
+    suspend fun pendingPrevious(): ByteArray?
+
     /** The restore is done: its replaced data becomes the copy to undo. Safe to repeat. */
     suspend fun complete()
 

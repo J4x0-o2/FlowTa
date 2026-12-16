@@ -8,6 +8,7 @@ import com.j4x.flowta.feature.backup.data.FileRestoreJournal
 import com.j4x.flowta.feature.backup.domain.BackupError
 import com.j4x.flowta.feature.backup.domain.BackupSummary
 import com.j4x.flowta.feature.backup.domain.RestoreBackupUseCase
+import com.j4x.flowta.feature.backup.domain.RestoreJournal
 import com.j4x.flowta.feature.debts.data.repository.DebtRepositoryImpl
 import com.j4x.flowta.feature.debts.domain.reminder.DebtReminderScheduler
 import com.j4x.flowta.feature.settings.data.repository.AppDataRepositoryImpl
@@ -80,8 +81,8 @@ class BackupRestoreTest {
     /** A new instance each time, like a new process reading the same folder. */
     private fun journal() = FileRestoreJournal(File(folder.root, "restore"))
 
-    private fun restore() = RestoreBackupUseCase(
-        repository(), journal(), settings, work,
+    private fun restore(journal: RestoreJournal = journal()) = RestoreBackupUseCase(
+        repository(), journal, settings, work,
         DebtRepositoryImpl(
             db.debtQueries, db.debtPaymentQueries, db.accountQueries, db.transactionQueries, db.transactionTypeQueries
         ),
@@ -284,7 +285,7 @@ class BackupRestoreTest {
         db.accountQueries.updateBalance(7.0, "a")
         val previous = repository().export(null).getOrThrow()
         journal().begin(target = file, previous = previous)
-        repository().replaceData(opened).getOrThrow() // and the process dies here
+        repository().replaceData(opened, repository().open(previous, null).getOrThrow()).getOrThrow() // and the process dies here
 
         restore().resumeInterrupted()
 
@@ -309,6 +310,72 @@ class BackupRestoreTest {
         assertNull(journal().pendingTarget())
         assertTrue(undoCopy.contentEquals(journal().previous()))
         coVerify(exactly = 0) { settings.setTheme(any()); reminders.schedule(any()) }
+    }
+
+    private fun recordIncome(id: String) =
+        db.transactionQueries.insertExternal(id, 9.0, "inc", "a", null, 20, "com.micuadre.app", id)
+
+    /** MiCuadre records incomes from its own process, at any moment. */
+    private fun journalThatRecordsAnIncomeWhileCopying(times: Int) = object : RestoreJournal by journal() {
+        private val real = journal()
+        private var count = 0
+        override suspend fun begin(target: ByteArray, previous: ByteArray) {
+            real.begin(target, previous)
+            if (count < times) recordIncome("late-${count++}")
+        }
+    }
+
+    @Test
+    fun anIncomeRecordedWhileTheDataIsBeingCopied_isInTheUndoCopy() = runTest {
+        val opened = repository().open(repository().export(null).getOrThrow(), null).getOrThrow()
+
+        restore(journalThatRecordsAnIncomeWhileCopying(times = 1))(opened).getOrThrow()
+
+        restore()(repository().open(journal().previous()!!, null).getOrThrow()).getOrThrow()
+        assertTrue(dump().getValue("user_transaction").any { it.startsWith("late-0|") })
+    }
+
+    @Test
+    fun dataThatNeverStopsChanging_isNotReplaced() = runTest {
+        val opened = repository().open(repository().export(null).getOrThrow(), null).getOrThrow()
+
+        assertTrue(restore(journalThatRecordsAnIncomeWhileCopying(times = Int.MAX_VALUE))(opened).isFailure)
+
+        assertTrue(dump().getValue("user_transaction").any { it.startsWith("late-0|") })
+    }
+
+    @Test
+    fun anIncomeRecordedBeforeAnInterruptedRestoreIsSettled_doesNotLoseTheReplacedData() = runTest {
+        val file = repository().export(null).getOrThrow()
+        val opened = repository().open(file, null).getOrThrow()
+        db.accountQueries.updateBalance(7.0, "a")
+        val previous = repository().export(null).getOrThrow()
+        journal().begin(target = file, previous = previous)
+        repository().replaceData(opened, repository().open(previous, null).getOrThrow()).getOrThrow()
+        recordIncome("early")
+        val before = dump()
+
+        restore().resumeInterrupted()
+
+        assertEquals(before, dump())
+        assertNull(journal().pendingTarget())
+        assertTrue(previous.contentEquals(journal().previous()))
+        coVerify { reminders.schedule(match { it.id == "d1" }) }
+    }
+
+    @Test
+    fun aRestoreInterruptedWhileForgettingItsTarget_keepsTheUndoCopy() = runTest {
+        val file = repository().export(null).getOrThrow()
+        val previous = file.copyOf()
+        journal().begin(target = file, previous = previous)
+        val folder = File(folder.root, "restore")
+        File(folder, "pending-previous.json").renameTo(File(folder, "previous.json")) // first half of complete()
+        recordIncome("early")
+
+        restore().resumeInterrupted()
+
+        assertNull(journal().pendingTarget())
+        assertTrue(previous.contentEquals(journal().previous()))
     }
 
     @Test

@@ -3,6 +3,7 @@ package com.j4x.flowta.feature.backup.data
 import com.j4x.flowta.database.FlowTaDatabase
 import com.j4x.flowta.feature.backup.domain.BackupPreferences
 import com.j4x.flowta.feature.backup.domain.BackupRepository
+import com.j4x.flowta.feature.backup.domain.DataChangedException
 import com.j4x.flowta.feature.backup.domain.OpenedBackup
 import com.j4x.flowta.feature.settings.data.repository.AppDataRepositoryImpl
 import com.j4x.flowta.feature.settings.domain.repository.SettingsRepository
@@ -46,9 +47,11 @@ class BackupRepositoryImpl @Inject constructor(
     override suspend fun open(bytes: ByteArray, password: String?): Result<OpenedBackup> =
         inBackground { BackupCodec.decode(bytes, password) }
 
-    override suspend fun replaceData(backup: OpenedBackup): Result<Unit> = inBackground {
+    override suspend fun replaceData(backup: OpenedBackup, previous: OpenedBackup): Result<Unit> = inBackground {
         val tables = (backup as BackupContent).tables
         db.transaction {
+            // Inside the transaction nobody else can write, so nothing can slip in after this check.
+            if (!readTables().hasSameRowsAs((previous as BackupContent).tables)) throw DataChangedException()
             appData.deleteAllRows()
             tables.accounts.forEach(db.accountQueries::restoreRow)
             tables.types.forEach(db.transactionTypeQueries::restoreRow)

@@ -26,6 +26,8 @@ class FileRestoreJournal(private val directory: File) : RestoreJournal {
 
     override suspend fun pendingTarget(): ByteArray? = onDisk { target.readOrNull() }
 
+    override suspend fun pendingPrevious(): ByteArray? = onDisk { pendingPrevious.readOrNull() }
+
     override suspend fun complete() = onDisk {
         if (pendingPrevious.exists()) pendingPrevious.moveTo(previous)
         target.delete()

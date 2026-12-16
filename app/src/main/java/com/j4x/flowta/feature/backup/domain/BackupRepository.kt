@@ -37,6 +37,9 @@ sealed class BackupError : Exception() {
     class WrongPassword : BackupError()
 }
 
+/** Something was recorded after copying the data, for example an income from a connected app. */
+class DataChangedException : Exception()
+
 interface BackupRepository {
     /** Serializes all data; encrypted when [password] is not null. Fails unless the result reads back identical. */
     suspend fun export(password: String?): Result<ByteArray>
@@ -49,9 +52,10 @@ interface BackupRepository {
 
     /**
      * Atomically replaces every row with the ones in [backup], and checks that they were all stored
-     * before making it permanent. All or nothing.
+     * before making it permanent. All or nothing. Fails with [DataChangedException], changing nothing,
+     * when current data is no longer the one in [previous]: replacing it would lose the difference.
      */
-    suspend fun replaceData(backup: OpenedBackup): Result<Unit>
+    suspend fun replaceData(backup: OpenedBackup, previous: OpenedBackup): Result<Unit>
 
     /** Whether the stored data is exactly the one in [backup]. */
     suspend fun currentDataMatches(backup: OpenedBackup): Boolean
