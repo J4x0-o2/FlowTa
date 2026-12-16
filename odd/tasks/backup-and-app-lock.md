@@ -23,10 +23,10 @@ Branch: `feat/backup-and-app-lock` (from main at 1.6.1). Delivery: ask-on-risk. 
 ## Tasks
 
 - T1 — S2, S3, S4 backup engine (codec, encryption, repository, restore use case): inline, done (BackupRestoreTest, 8 tests; tables unchanged, DatabaseSchemaTest and MigrationSnapshotTest green; `verifySqlDelightMigration` hangs on this machine, as already noted in history-weekly-monthly.md, so it was not confirmed).
-- T2 — S2, S3, S4 backup UI (pickers, dialogs, Settings rows): inline, pending.
-- T3 — S1 app lock, removal of "Cerrar sesión": inline, pending.
-- T4 — S6 About: inline, pending.
-- T5 — emulator checks, README, version 1.7.0: inline, pending.
+- T2 — S2, S3, S4 backup UI (pickers, dialogs, Settings rows): inline, done (BackupViewModelTest, 9 tests; emulator).
+- T3 — S1 app lock, removal of "Cerrar sesión": inline, done (AppLockViewModelTest, 7 tests; emulator with PIN).
+- T4 — S6 About: inline, done (emulator).
+- T5 — emulator checks, README, version 1.7.0: inline, done. Publishing (push, PR, GitHub release, APK to Drive) is the user's decision.
 
 ## Log
 
@@ -35,3 +35,4 @@ Branch: `feat/backup-and-app-lock` (from main at 1.6.1). Delivery: ask-on-risk. 
 - L3 (2026-12-12): Plan saved; no code written. Next step: confirm S3-S5 open decisions, then explore the settings/profile screens and the DB layer before T1/T2.
 - L4 (2026-12-16, user, verbatim): "Claude vamos a hacer los cambios pendientes en flowta y añadiremos el aviso del autor junto al link de github en los ajustes como está en Eve. Ademas agregaremos a funciones de los backups"
 - L5 (2026-12-16): Design for 1.7.0 proposed (S1-S6 as above, JSON format, automatic backup left out). User, verbatim: "Me parece perfecto".
+- L6 (2026-12-16): Emulator (API 36, minified staging build): encrypted export, "Borrar todos los datos", wrong password, right password and restore brought the account and balance back; lock asked on cold start and after 65 s, not after 5 s; a re-lock behind an open picker still saved the file. Not tested: real phone, fingerprint, Drive as target, Android 10 (API 29) prompt path.
