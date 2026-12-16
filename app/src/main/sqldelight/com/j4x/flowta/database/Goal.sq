@@ -50,3 +50,11 @@ WHERE id IN (SELECT goal_id FROM goal_contribution WHERE from_account_id = :acco
 
 deleteAll:
 DELETE FROM goal;
+
+-- Whole rows, for backups.
+backupRows:
+SELECT * FROM goal;
+
+restoreRow:
+INSERT INTO goal(id, name, target_amount, current_amount, mode, periodicity, deadline, created_at)
+VALUES ?;

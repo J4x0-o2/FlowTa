@@ -29,19 +29,22 @@ class AppDataRepositoryImpl @Inject constructor(
     override suspend fun wipeAll(): Result<Unit> =
         withContext(Dispatchers.IO) {
             runCatching {
-                accountQueries.transaction {
-                    // Children first so foreign keys never dangle: rows referencing goal/account/type
-                    // go before the rows they reference.
-                    contributionQueries.deleteAll()
-                    debtPaymentQueries.deleteAll()
-                    debtQueries.deleteAll()
-                    linkQueries.deleteAll()
-                    transactionQueries.deleteAll()
-                    transferQueries.deleteAll()
-                    goalQueries.deleteAll()
-                    typeQueries.deleteAll()
-                    accountQueries.deleteAll()
-                }
+                accountQueries.transaction { deleteAllRows() }
             }
         }
+
+    /** Must run inside a transaction: restoring a backup wipes and fills the tables in a single one. */
+    fun deleteAllRows() {
+        // Children first so foreign keys never dangle: rows referencing goal/account/type
+        // go before the rows they reference.
+        contributionQueries.deleteAll()
+        debtPaymentQueries.deleteAll()
+        debtQueries.deleteAll()
+        linkQueries.deleteAll()
+        transactionQueries.deleteAll()
+        transferQueries.deleteAll()
+        goalQueries.deleteAll()
+        typeQueries.deleteAll()
+        accountQueries.deleteAll()
+    }
 }

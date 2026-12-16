@@ -31,3 +31,11 @@ DELETE FROM account WHERE id = ?;
 
 deleteAll:
 DELETE FROM account;
+
+-- Whole rows, for backups.
+backupRows:
+SELECT * FROM account;
+
+restoreRow:
+INSERT INTO account(id, name, type, balance, meta_amount, meta_periodicity, created_at)
+VALUES ?;

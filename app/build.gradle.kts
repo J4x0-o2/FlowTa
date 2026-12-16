@@ -195,6 +195,8 @@ dependencies {
     testImplementation(libs.turbine)
     testImplementation(libs.coroutines.test)
     testImplementation(libs.sqldelight.sqlite.driver)
+    // Real implementation of the org.json classes that android.jar only stubs in unit tests.
+    testImplementation(libs.org.json)
 
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.androidx.test.runner)
